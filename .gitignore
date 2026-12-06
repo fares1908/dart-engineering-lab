@@ -1,0 +1,12 @@
+# Dart / Pub
+.dart_tool/
+.packages
+build/
+coverage/
+*.iml
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
