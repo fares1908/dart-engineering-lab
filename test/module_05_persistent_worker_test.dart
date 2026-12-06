@@ -31,7 +31,9 @@ void main() {
       final worker = await SquareWorker.spawn();
       expect(await worker.square(5), 25);
 
-      await worker.shutdown();
+      final closing = worker.shutdown();
+      expect(worker.shutdown(), same(closing));
+      await closing;
       expect(worker.isClosed, isTrue);
 
       // Idempotent shutdown.

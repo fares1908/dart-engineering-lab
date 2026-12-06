@@ -33,6 +33,27 @@
 3. أول ما الزبون اللي قدامه يحاسب ويمشي، الكاشير **لازم يخلص كل الورق اللي في الدرج المستعجل لحد ما يفضى خالص** قبل ما ينادي أي حد من الطابور العادي.
 4. وبعدين ياخد **زبون واحد بس** من الطابور العادي! واللي بيحصل هنا: لو الزبون ده وهو بيتحاسب حط ورقتين جداد في الدرج المستعجل، الكاشير يرجع يخلصهم الأول *تاني* **قبل** ما ينادي الزبون اللي واقف في الطابور العادي من بدري!
 
+**توقّع قبل ما تكمّل.** تفتكر الحروف التلاتة هتظهر بأي ترتيب؟ جرّب تكتب توقّعك قبل ما تفتح الإجابة.
+
+```dart
+import 'dart:async';
+
+void main() {
+  Future<void>(() {
+    scheduleMicrotask(() => print('M'));
+    print('A');
+  });
+  Future<void>(() => print('B'));
+}
+```
+
+<details>
+<summary>شوف الإجابة</summary>
+
+هتشوف `A` وبعدين `M` وبعدين `B`. الطباعة جوّه A بتحصل فورًا. أول ما A تخلص، الـmicrotask تاخد دورها قبل B.
+
+</details>
+
 ## 5. الفكرة من الصفر (Beginner Explanation)
 في العادي، برنامج Dart بيبدأ جوه أوضة واحدة فيها عامل واحد بس (بنسميه **Isolate** — هنتكلم عنه بالتفصيل في الدرس 04). العامل ده **بيعمل حاجة واحدة بس في اللحظة الواحدة**.
 
@@ -161,9 +182,9 @@ Future<List<String>> traceNestedEventLoopOrder() async {
 3. microtask: top-level
 4. event A: start
 5. event A: end
-6. microtask: scheduled inside event A
+6. microtask: queued inside event A
 7. event B: queued at top level
-8. event C: scheduled inside event A
+8. event C: queued inside event A
 ```
 
 **ليه طلع بالترتيب ده؟**

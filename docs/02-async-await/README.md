@@ -30,8 +30,17 @@ By the end of this chapter, you will be able to:
 Ordering food at a restaurant:
 - **Blocking:** You stand frozen at the counter staring at the chef until the burger is cooked. Nobody else in line can order.
 - **Non-Blocking (`Future` + `await`):** The cashier hands you a buzzer (**pending `Future`**), and you sit down so other customers can order while the kitchen cooks.
-- **Sequential vs. Concurrent (`Future.wait`):** Asking for fries *only after* the burger arrives takes Burger Time + Fries Time. Ordering both at the same ticket counter (**`Future.wait`**) lets the kitchen prepare both simultaneously.
+- If you wait for the burger before ordering fries, you wait twice. If you place the second order right away, preparation can overlap. `Future.wait` is like waiting until both orders are ready.
 - **Why `async` is NOT a new thread:** Putting a "buzzer" label on a job where *you yourself* must chop 500 onions (**CPU-bound**) does not hire a second chef—your hands are still busy chopping!
+
+**Predict before you read on.** You call `load()` and immediately print `caller`. Inside `load()`, you print `start`, await `Future<void>.value()`, then print `end`. Which line appears last?
+
+<details>
+<summary>Check your prediction</summary>
+
+You get `start`, `caller`, `end`. Even with an already completed future, execution after this `await` resumes later.
+
+</details>
 
 ## 5. Beginner Explanation
 A **`Future<T>`** is always in one of three states:
@@ -43,7 +52,7 @@ When you mark a function `async`:
 - It **always** returns a `Future`.
 - It **does NOT** jump to another thread or defer its start!
 - Every line **before the first `await`** runs **synchronously** the instant you call the function.
-- Only when execution reaches an `await` on an incomplete `Future` does the function **suspend**, hand an uncompleted `Future` back to the caller, and let the Event Loop process other work (like UI frames or other requests).
+- At `await`, the function suspends and its caller can continue. Even with `await Future.value(42)`, the code after the `await` resumes later.
 
 ## 6. Step-by-Step Execution
 Trace calling `fetchProfile()` in `ex01_future_lifecycle_and_await.dart`:
@@ -56,16 +65,16 @@ Trace calling `fetchProfile()` in `ex01_future_lifecycle_and_await.dart`:
 7. `main()` resumes and prints `'5. main: awaited result -> Profile(Fares)'`.
 
 ## 7. Internal Technical Behavior
-- **Language Guarantee vs. Runtime Implementation:**
+- **Execution order and collecting results**
   - **Language Guarantee:** Dart specifies that an `async` function runs synchronously up to its first `await` expression, and that `await e` suspends execution until `e` completes without blocking other turns on the isolate.
-  - **Runtime Detail:** The Dart compiler rewrites `async` functions into continuation state machines backed by internal `_Future` listeners and `Zone` microtask scheduling (`dart:async`). Note also that `Future.wait` has **`eagerError = false` by default**—meaning if one future fails, `Future.wait` waits for all others to finish before completing with the first error, unless you explicitly pass `eagerError: true`.
+  - By default, if a request fails, `Future.wait` waits for all the futures to settle before reporting the first error. With `eagerError: true`, it reports that error sooner while the other operations continue.
 - **Unawaited Operations (`unawaited(...)`):**
   - If you call an async function without `await`, it still starts synchronously up to its first `await`, then finishes independently later. Unhandled errors inside an unawaited `Future` escape to the current `Zone`'s uncaught error handler! Use `unawaited(myFuture)` from `dart:async` only for intentional fire-and-forget work whose errors are handled internally.
 
 ## 8. Intermediate & Advanced Explanations
 ### Sequential vs. Concurrent Execution
 - **Sequential (`await a(); await b();`):** `b()` does not even *start* until `a()` finishes. Total duration ≈ `time(a) + time(b)`. Necessary when `b()` depends on `a()`'s result.
-- **Concurrent (`Future.wait([a(), b()])`):** Both `a()` and `b()` are invoked before awaiting, so both start their I/O waits together. Total duration ≈ `max(time(a), time(b))`, and `Future.wait` returns results in the exact input list order regardless of which finished first.
+- In `Future.wait([a(), b()])`, Dart calls `a()` first. As soon as it returns its future, Dart calls `b()`. Their I/O waits can overlap. `Future.wait` collects the results in input order. Heavy synchronous work at the start of `a()` delays the call to `b()`.
 
 ### Why `async` Does Not Prevent UI Jank for CPU-Bound Work
 `async`/`await` provides **cooperative concurrency on one isolate** (the Main/UI Isolate in Flutter). It works wonders for **I/O-bound** waits because the OS handles network/disk waiting while Dart's Event Loop keeps drawing frames.
@@ -149,7 +158,7 @@ CPU-bound async blocked Main Isolate for 48 ms (primes: 25997, ticks during loop
 ```
 
 ## 13. Real-World Flutter Use Cases
-- **Dashboard Initial Load:** Loading user profile, cart count, and banners in parallel using `Future.wait` instead of chaining three sequential `await` calls.
+- **Dashboard initial load.** Start the profile, cart, and banner requests without awaiting each one in turn. Use `Future.wait` to render the dashboard once all three results arrive.
 - **Pre-`await` State Setup:** Calling `setState(() => isLoading = true)` or emitting a loading state *before* the first `await` inside an `async` Cubit/controller method works immediately because code before the first `await` is synchronous.
 - **Diagnosing Scroll Jank:** Moving large `jsonDecode` or cryptographic hashing off the Main Isolate (Module 04) because `async` alone exceeds the `8.33 ms` 120 Hz budget.
 

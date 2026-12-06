@@ -32,6 +32,15 @@
 - أي حد معاه الوصل يقدر **يستنى بس (`await`)** — عمره ما يعرف يكتب نتيجة من دماغه أو يقفل الوصل.
 - وبعدها، من مكان تاني خالص (زي Callback أو Listener أو Event)، تدوس إنت على زرار النجاح (`complete`) أو الفشل (`completeError`) — ومسموحلك تدوس مرة واحدة بس.
 
+**توقّع قبل ما تكمّل.** مستني callback بعد 40 مللي ثانية، وحددت 15 مللي ثانية لـ`completer.future.timeout(...)`. بعد ما المهلة تخلص، الـcallback يقدر يرجّع نتيجة للـFuture الأصلي؟
+
+<details>
+<summary>شوف الإجابة</summary>
+
+أيوه. الـFuture اللي رجع من `timeout()` خلص بخطأ. الـcallback لسه يقدر يكمّل الـFuture الأصلي لما ييجي دوره.
+
+</details>
+
 ## 5. الفكرة من الصفر (Beginner Explanation)
 ممكن تسأل: *"طب ما كانوا يخلوا الـ `Future<T>` نفسه فيه `future.complete(x)` وخلاص؟"*
 الفكرة كلها في الأمان (**Encapsulation**):
@@ -52,9 +61,9 @@
 
 ## 7. إيه اللي بيحصل جوه Dart؟ (Internal Technical Behavior)
 - **الحاجات اللي مضمونة في Dart:**
-  - `Completer()` العادي بيعمل كائن داخلي `_AsyncCompleter<T>` مربوط بـ `_Future<T>`.
-  - أول ما تنادي `complete()` أو `completeError()`، الباب بيتقفل فوراً (`isCompleted` تبقى `true`)، وأي حد مستني بالـ `await` أو `.then()` بيتحط في طابور الـ **Microtask Queue** عشان يكمل بعد السطر الحالي من غير ما يقطع الكود في نصه.
-  - لو حاولت تنادي `complete()` أو `completeError()` مرة تانية، بيضرب فوراً `StateError('Future already completed')`.
+  - أول ما تعمل `Completer<T>()`، تقدر تدي `completer.future` للي مستني النتيجة، وتحتفظ بالـ`Completer` مع الكود اللي هيوصّلها.
+  - مع `Completer()` العادي، أول ما تنادي `complete(value)`، `isCompleted` بتبقى `true`. لو فيه دالة مستنية القيمة بـ`await`، الكود اللي بعد `await` بيكمّل بعدين.
+  - أي محاولة تانية إنك تنادي `complete()` أو `completeError()` على نفس الـ`Completer` بترمي `StateError`.
 - **معلومة عن `Completer.sync()`:**
   - في `dart:async` فيه `Completer.sync()` وده بيشغّل المستمعين **فوراً في نفس اللحظة** ساعة ما تنادي `complete()`. التوثيق الرسمي بينصح تبعد عنه إلا لو فاهم كويس إنه في آخر سطر في الـ callback، عشان ميبوظش ترتيب التنفيذ.
 - **سلوك الـ Timeout (`future.timeout(...)`):**

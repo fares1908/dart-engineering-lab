@@ -32,6 +32,15 @@ Imagine a **sealed envelope and a remote trigger**:
 - Anyone holding the ticket can *only wait* (`await`); they cannot write a fake result onto it.
 - Later, from a totally different callback or event listener, you press `complete(value)` (success) or `completeError(error)` (failure)—**once and only once**.
 
+**Predict before you read on.** A callback is due after 40 ms. You await `completer.future.timeout(...)` with a 15 ms limit. When the timeout fires, can the callback still complete the original future?
+
+<details>
+<summary>Check your prediction</summary>
+
+Yes. The timeout completes the future you are awaiting with an error. The callback can still complete the original future at 40 ms.
+
+</details>
+
 ## 5. Beginner Explanation
 Why doesn't `Future<T>` have a `future.complete(value)` method directly on itself?
 Because of **encapsulation (read/write separation)**:
@@ -52,9 +61,9 @@ Trace converting a callback API in [`ex02_callback_to_future.dart`](../../exampl
 
 ## 7. Internal Technical Behavior
 - **Language / Standard Library Guarantee:**
-  - `Completer()` creates an internal `_AsyncCompleter<T>` backed by an uncompleted `_Future<T>`.
-  - Calling `complete()` or `completeError()` transitions the state immediately (`isCompleted` becomes `true`), and schedules waiting listeners on the **Microtask Queue** so callbacks after `complete()` never run synchronously mid-statement.
-  - Calling `complete()` or `completeError()` when `isCompleted` is already `true` throws `StateError('Future already completed')`.
+  - A new `Completer<T>()` exposes a pending `future`. Give that future to the caller and keep the completer with the code that will supply the result.
+  - With the default `Completer()`, calling `complete(value)` immediately sets `isCompleted` to `true`. Code awaiting that value resumes asynchronously.
+  - A second call to `complete()` or `completeError()` on the same completer throws a `StateError`.
 - **Note on `Completer.sync()`:**
   - `dart:async` also provides `Completer.sync()`, which notifies listeners synchronously at the call site of `complete()`. Official Dart documentation recommends avoiding `Completer.sync()` unless completion occurs strictly in tail position of another async event, as misusing it breaks `Future` callback ordering invariants.
 - **Timeout Behavior (`future.timeout(...)`):**

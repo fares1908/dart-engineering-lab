@@ -31,6 +31,27 @@ Imagine a **cashier at a busy coffee shop**:
 3. Before serving the next person from the Regular Line, the cashier **must clear every single slip in the Urgent tray**.
 4. Then the cashier serves **just one customer** from the Regular Line. If serving that customer drops two new urgent slips into the Urgent tray, the cashier clears those urgent slips *again* before calling the next regular customer!
 
+**Predict before you read on.** In what order will the three letters appear? Write down your prediction before opening the answer.
+
+```dart
+import 'dart:async';
+
+void main() {
+  Future<void>(() {
+    scheduleMicrotask(() => print('M'));
+    print('A');
+  });
+  Future<void>(() => print('B'));
+}
+```
+
+<details>
+<summary>Check your prediction</summary>
+
+A, M, B. The print inside A runs first. Once A returns, the microtask runs before the next event.
+
+</details>
+
 ## 5. Beginner Explanation
 Every Dart program starts running inside a single isolate (covered in detail in Module 04). Inside that isolate, only **one piece of Dart code executes at any instant**.
 
@@ -146,9 +167,9 @@ Running [`ex02_nested_microtasks_and_events.dart`](../../examples/01_event_loop/
 3. microtask: top-level
 4. event A: start
 5. event A: end
-6. microtask: scheduled inside event A
+6. microtask: queued inside event A
 7. event B: queued at top level
-8. event C: scheduled inside event A
+8. event C: queued inside event A
 ```
 
 **Why this exact order happens:**

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dart_engineering_lab/frame_budget.dart';
 import 'package:test/test.dart';
 
@@ -27,13 +29,15 @@ void main() {
     });
 
     test('Future.wait returns results in input order', () async {
-      Future<String> make(String value) async {
-        await Future<void>.value();
-        return value;
-      }
+      final a = Completer<String>();
+      final b = Completer<String>();
+      final c = Completer<String>();
+      final results = Future.wait([a.future, b.future, c.future]);
 
-      final results = await Future.wait([make('A'), make('B'), make('C')]);
-      expect(results, ['A', 'B', 'C']);
+      c.complete('C');
+      b.complete('B');
+      a.complete('A');
+      expect(await results, ['A', 'B', 'C']);
     });
 
     test('try/catch catches async exceptions', () async {
@@ -42,7 +46,13 @@ void main() {
         throw const FormatException('invalid');
       }
 
-      await expectLater(fail(), throwsA(isA<FormatException>()));
+      String? caughtMessage;
+      try {
+        await fail();
+      } on FormatException catch (error) {
+        caughtMessage = error.message;
+      }
+      expect(caughtMessage, 'invalid');
     });
 
     test('calculates frame budgets at 60, 90, and 120 Hz', () {

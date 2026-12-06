@@ -31,10 +31,10 @@ class SquareWorker {
   late final Isolate _isolate;
   late final SendPort _workerSendPort;
   Completer<int>? _activeTask;
-  bool _isClosed = false;
+  Future<void>? _shutdownFuture;
 
   /// Whether [shutdown] has been called on this worker.
-  bool get isClosed => _isClosed;
+  bool get isClosed => _shutdownFuture != null;
 
   /// Whether the worker is currently waiting for an in-flight task result.
   bool get isBusy => _activeTask != null;
@@ -60,7 +60,6 @@ class SquareWorker {
       );
       return worker;
     } catch (e) {
-      worker._isClosed = true;
       if (spawned) {
         worker._isolate.kill(priority: Isolate.immediate);
       }
@@ -76,7 +75,7 @@ class SquareWorker {
   /// currently in flight (request correlation is intentionally outside this
   /// basic educational implementation).
   Future<int> square(int value) {
-    if (_isClosed) {
+    if (isClosed) {
       return Future<int>.error(
         StateError('Cannot submit task: SquareWorker is already shut down.'),
       );
@@ -113,10 +112,10 @@ class SquareWorker {
 
   /// Asks the worker isolate to close its [ReceivePort], cleans up the main
   /// isolate's [ReceivePort], and waits for clean termination.
-  Future<void> shutdown() async {
-    if (_isClosed) return;
-    _isClosed = true;
+  /// Repeated calls share the same cleanup future.
+  Future<void> shutdown() => _shutdownFuture ??= _shutdown();
 
+  Future<void> _shutdown() async {
     final pending = _activeTask;
     _activeTask = null;
     if (pending != null && !pending.isCompleted) {

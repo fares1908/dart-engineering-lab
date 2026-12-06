@@ -31,6 +31,15 @@ Think of **hiring a daily freelancer vs. hiring a dedicated full-time specialist
 - **Short-Lived (`Isolate.run`):** Every time you have one calculation, you interview, onboard, pay, and dismiss a freelancer. Fine once in a while; wasteful if you need 200 calculations in a row.
 - **Persistent Worker (`SquareWorker`):** You onboard **one** dedicated specialist once (**`Isolate.spawn`**), wait for them to sit at their desk and give you their internal phone extension (**`Completer<SendPort>` handshake**), send them multiple tasks (`4`, `9`, `15`) over the same line, and say "shift is over, close your desk" (**graceful `shutdown()`**) when done.
 
+**Predict before you read on.** `await Isolate.spawn(...)` has returned, and you want to send the first number. Which message tells you the worker is ready to receive it?
+
+<details>
+<summary>Check your prediction</summary>
+
+The worker sends its `SendPort` to main. Once main receives that port, it has the address for the first task.
+
+</details>
+
 ## 5. Beginner Explanation
 In Module 04, `Isolate.run` spun up a new isolate every single time we called it. If an app performs repeated background work (like encrypting chat messages or processing rapid search inputs), spawning a fresh isolate repeatedly wastes time and cannot keep state warm between calls.
 

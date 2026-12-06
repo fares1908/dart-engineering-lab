@@ -34,6 +34,15 @@ Imagine **two separate restaurant kitchens across the street**:
 - Chefs never reach across into the other kitchen's fridge, so two chefs never accidentally grab or corrupt the same bowl at the same time (no shared-memory data races or locks!).
 - How do they coordinate? By **sending sealed delivery boxes (`SendPort` -> `ReceivePort`)**. If Kitchen 2 modifies the sandwich inside its box, Kitchen 1's original bread stays untouched.
 
+**Predict before you read on.** The main isolate holds `[1, 2, 3]`. An `Isolate.run` callback appends `99` to the captured list and returns it. What will you see if you print both lists?
+
+<details>
+<summary>Check your prediction</summary>
+
+The original still contains `[1, 2, 3]`. The returned list contains `[1, 2, 3, 99]`. The worker changed its own copy.
+
+</details>
+
 ## 5. Beginner Explanation
 In languages like Java or Kotlin, threads share the same memory—which requires mutexes/locks and causes tricky race conditions. Dart takes a safer approach: **Isolates**.
 
