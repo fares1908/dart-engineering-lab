@@ -19,8 +19,8 @@
 ///   90 Hz  -> 11.11 ms per frame
 ///   120 Hz -> 8.33 ms per frame
 ///
-/// 1) Main Isolate CPU task: missed frame ticks during work -> <N>
-/// 2) Isolate.run CPU task:  frame ticks delivered during work -> <M>
+/// 1) Main Isolate blocked for <X> ms (primes: 33860) — exceeds 60/90/120 Hz frame budgets!
+/// 2) Isolate.run completed in <Y> ms (primes: 33860) while main stayed responsive (<M> ~8ms ticks fired).
 /// ```
 ///
 /// Execution Order Explanation:

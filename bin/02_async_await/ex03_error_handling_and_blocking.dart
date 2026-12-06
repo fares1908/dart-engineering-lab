@@ -6,8 +6,9 @@
 /// a synchronous blocking loop (freezing the Event Loop).
 ///
 /// New APIs / Concepts Introduced:
-/// - `try / catch` around `await`: catches asynchronous errors just like sync code.
-/// - `Future.error(e)`: creates a future that completes with an error.
+/// - `try / catch` / `on ExceptionType catch`: catches asynchronous errors
+///   from awaited futures just like synchronous code.
+/// - Throwing inside an `async` function: completes its `Future` with an error.
 /// - Non-blocking wait (`Future.delayed`) vs blocking CPU loop (`while`).
 ///
 /// Expected Output:

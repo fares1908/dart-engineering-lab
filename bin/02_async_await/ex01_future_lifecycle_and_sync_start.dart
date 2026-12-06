@@ -1,15 +1,15 @@
 /// Module 02 — Example 01: Future Lifecycle & Sync Execution Before First Await
 ///
 /// Purpose:
-/// Demonstrate the 3 states of a `Future` (uncompleted, completed with value,
-/// completed with error) and prove that an `async` function runs SYNCHRONOUSLY
-/// up until its first `await`.
+/// Introduce the `Future` lifecycle (uncompleted -> completed with value, with
+/// error completion covered in Example 03) and prove that an `async` function
+/// runs SYNCHRONOUSLY up until its first `await`.
 ///
 /// New APIs / Concepts Introduced:
 /// - `async` / `await`: syntactic support for pausing an async function until a
 ///   `Future` completes, without blocking the thread.
-/// - `Future.value(x)` / `Future.delayed(duration, fn)`: creating futures.
-/// - `Future` lifecycle: Uncompleted -> Completed (with value or error).
+/// - `Future.delayed(duration)`: creates a `Future` that completes after a delay.
+/// - `Future` lifecycle: Uncompleted (pending) -> Completed (with value or error).
 ///
 /// Expected Output:
 /// ```text

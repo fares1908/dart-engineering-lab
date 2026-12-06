@@ -7,8 +7,7 @@
 ///
 /// New APIs / Concepts Introduced:
 /// - Initialization Handshake: worker completes startup setup first, then sends
-///   a readiness payload `(workerSendPort, metadata)` back to Main.
-/// - Encapsulating a worker client class (`GreeterClient`) around the handshake.
+///   a readiness payload `{sendPort, status}` back to Main.
 ///
 /// Expected Output:
 /// ```text

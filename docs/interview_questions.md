@@ -131,6 +131,18 @@ final copy = await Isolate.run(() {
 ### Professional English Answer
 `Isolate.run` is ideal for **one-off** CPU tasks because it handles spawning, error forwarding, and teardown automatically. However, spawning a new isolate per call adds startup overhead and cannot retain warm in-memory state (such as a preloaded search index or database handle). For **frequent, repeated** background jobs or stateful workers, `Isolate.spawn` with a persistent `ReceivePort`/`SendPort` loop amortizes startup cost across the app lifecycle.
 
+### Code Example
+```dart
+// One-off heavy work -> Isolate.run
+final summary = await Isolate.run(() => parseReport(rawJson));
+
+// Repeated tasks across a session -> Persistent Worker via Isolate.spawn
+final worker = await PersistentWorker.spawn();
+final a = await worker.runTask(WorkerTaskType.countPrimes, 10000);
+final b = await worker.runTask(WorkerTaskType.countPrimes, 20000);
+await worker.shutdown();
+```
+
 ### Common Incorrect Answer & Why It Is Incorrect
 - **Incorrect:** *"Always use `Isolate.spawn` manually because `Isolate.run` is slower for single calls."*
 - **Why incorrect:** For single calls, `Isolate.run` uses the same underlying VM isolate mechanism with less boilerplate and automatic cleanup, avoiding port leaks.
@@ -154,8 +166,8 @@ port.close(); // Crucial: lets the isolate terminate cleanly
 ```
 
 ### Common Incorrect Answer & Why It Is Incorrect
-- **Incorrect:** *"Calling `await port.first` automatically closes the `ReceivePort`."*
-- **Why incorrect:** `port.first` cancels the stream subscription, which does **not** automatically close all underlying `ReceivePort` setups in complex flows, and a worker's own `ReceivePort` stays open until the worker explicitly closes it or is killed.
+- **Incorrect:** *"Once a spawned worker sends its reply, Dart automatically closes all `ReceivePort`s and exits the isolate."*
+- **Why incorrect:** An isolate stays alive as long as it has an open `ReceivePort` (whether listened to with `.listen(...)`, held by a `StreamIterator`, or never closed). Both Main and persistent Worker must explicitly close their ports (e.g., via `port.close()` or `subscription.cancel()`).
 
 ---
 
@@ -212,6 +224,17 @@ Future<String> attemptOnce() {
 
 ### Professional English Answer
 Inside the worker isolate, task execution should be wrapped in `try/catch` so errors are sent back as structured error replies (`{'id': id, 'ok': false, 'error': ...}`), allowing the main isolate to call `completer.completeError(...)` and keep the worker alive for future tasks. On the caller side, `.timeout(...)` should remove the task ID from the `_pending` map so any late response from the worker is safely ignored rather than causing unexpected state mutations.
+
+### Code Example
+```dart
+// Inside worker: catch exceptions and reply with structured error
+try {
+  final result = executeTask(taskName, input);
+  replyPort.send({'id': id, 'ok': true, 'result': result});
+} catch (e) {
+  replyPort.send({'id': id, 'ok': false, 'error': e.toString()});
+}
+```
 
 ### Common Incorrect Answer & Why It Is Incorrect
 - **Incorrect:** *"Unhandled exceptions in a spawned worker automatically reject the caller's `Future`."*

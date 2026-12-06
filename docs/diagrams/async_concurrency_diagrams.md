@@ -42,15 +42,15 @@ sequenceDiagram
 flowchart LR
     subgraph MainIsolate["Main Isolate (Private Heap)"]
         MR["mainReceivePort"]
-        MS["SendPort handle"]
+        WSP["workerSendPort (handle)"]
     end
     subgraph WorkerIsolate["Worker Isolate (Private Heap)"]
         WR["workerReceivePort"]
-        WS["SendPort handle"]
+        MSP["mainSendPort (handle)"]
     end
 
-    MS -- "Messages copied/transferred" --> MR
-    WS -- "Requests sent" --> WR
+    WSP -- "Requests copied/sent" --> WR
+    MSP -- "Replies copied/sent" --> MR
 ```
 
 ## 4. Completer Lifecycle

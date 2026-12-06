@@ -59,13 +59,13 @@ class PersistentWorker {
       }
     });
 
-    final isolate = await Isolate.spawn(
-      _workerEntryPoint,
-      handshakePort.sendPort,
-      debugName: 'persistent_worker',
-    );
-
+    Isolate? isolate;
     try {
+      isolate = await Isolate.spawn(
+        _workerEntryPoint,
+        handshakePort.sendPort,
+        debugName: 'persistent_worker',
+      );
       final workerSendPort = await readyCompleter.future.timeout(
         startupTimeout,
       );
@@ -80,7 +80,7 @@ class PersistentWorker {
     } catch (e) {
       await handshakeSub.cancel();
       handshakePort.close();
-      isolate.kill(priority: Isolate.immediate);
+      isolate?.kill(priority: Isolate.immediate);
       rethrow;
     }
   }
