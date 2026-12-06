@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('Module 01 — Event Loop', () {
     test('runs sync code first, then microtasks, then event queue', () async {
-      final log = await traceEventLoopOrder();
+      final log = await traceBasicEventLoopOrder();
 
       expect(log, [
         '1. sync: start',
@@ -16,9 +16,9 @@ void main() {
     });
 
     test(
-      'drains microtasks scheduled inside an event before the next event',
+      'drains newly queued microtasks after an event before the next event',
       () async {
-        final log = await traceNestedExecutionOrder();
+        final log = await traceNestedEventLoopOrder();
 
         expect(log, [
           '1. sync: start',
@@ -27,7 +27,7 @@ void main() {
           '3. event A: start',
           '3b. event A: end',
           '4. microtask inside event A',
-          '5. event B: already queued before event A ran',
+          '5. event B: queued at top-level',
           '6. event C: scheduled inside event A',
         ]);
       },

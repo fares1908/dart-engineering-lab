@@ -1,23 +1,23 @@
+import 'package:dart_engineering_lab/frame_budget.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Module 02 — Future and Async/Await', () {
+  group('Module 02 — Futures and Async/Await', () {
     test('executes async body synchronously until the first await', () async {
       final steps = <String>[];
 
-      Future<String> asyncTask() async {
+      Future<String> load() async {
         steps.add('inside:before-await');
         await Future<void>.value();
         steps.add('inside:after-await');
-        return 'done';
+        return 'ok';
       }
 
       steps.add('caller:before-call');
-      final future = asyncTask();
+      final pending = load();
       steps.add('caller:after-call');
 
-      final result = await future;
-      expect(result, 'done');
+      expect(await pending, 'ok');
       expect(steps, [
         'caller:before-call',
         'inside:before-await',
@@ -26,31 +26,29 @@ void main() {
       ]);
     });
 
-    test(
-      'Future.wait preserves result order across concurrent futures',
-      () async {
-        Future<String> make(String value) async {
-          await Future<void>.value();
-          return value;
-        }
-
-        final results = await Future.wait([
-          make('first'),
-          make('second'),
-          make('third'),
-        ]);
-
-        expect(results, ['first', 'second', 'third']);
-      },
-    );
-
-    test('try/catch catches errors thrown inside async functions', () async {
-      Future<void> failing() async {
+    test('Future.wait returns results in input order', () async {
+      Future<String> make(String value) async {
         await Future<void>.value();
-        throw const FormatException('bad payload');
+        return value;
       }
 
-      await expectLater(failing(), throwsA(isA<FormatException>()));
+      final results = await Future.wait([make('A'), make('B'), make('C')]);
+      expect(results, ['A', 'B', 'C']);
+    });
+
+    test('try/catch catches async exceptions', () async {
+      Future<void> fail() async {
+        await Future<void>.value();
+        throw const FormatException('invalid');
+      }
+
+      await expectLater(fail(), throwsA(isA<FormatException>()));
+    });
+
+    test('calculates frame budgets at 60, 90, and 120 Hz', () {
+      expect(frameBudgetMs(60), closeTo(16.67, 0.01));
+      expect(frameBudgetMs(90), closeTo(11.11, 0.01));
+      expect(frameBudgetMs(120), closeTo(8.33, 0.01));
     });
   });
 }

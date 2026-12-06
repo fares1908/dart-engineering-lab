@@ -1,9 +1,11 @@
 name: dart_engineering_lab
 description: >-
-  Hands-on Dart engineering experiments covering asynchronous programming,
-  event loops, concurrency, isolates, and background workers through executable
-  examples and automated tests.
+  Bilingual (English and Egyptian Arabic) Dart engineering educational lab
+  covering Event Loop, Futures/async-await, Completer, Isolates, and Persistent
+  Worker Isolates through documentation, diagrams, runnable examples, exercises,
+  and deterministic tests.
 version: 1.0.0
+repository: https://github.com/fares1908/dart-engineering-lab
 
 environment:
   sdk: ^3.11.5
