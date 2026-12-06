@@ -1,98 +1,98 @@
 **اللغة:** [English](README.md) | **المصرية (Egyptian Arabic)** | [الصفحة الرئيسية](../../README.ar.md) | [خريطة التعلم](../../ROADMAP.md) | [الدرس اللي بعده: الوحدة 02 ←](../02-async-await/README.ar.md)
 
-# الوحدة 01 — المايسترو اللي بينظم الكود: الـ Event Loop
+# الوحدة 01 — المايسترو اللي مشغّل الكود: الـ Event Loop
 
-## 1. هتطلع بإيه من الدرس ده؟ (Learning Objectives)
-بعد ما تخلص الدرس ده، هتفهم بإيدك وبوضوح:
-- إزاي الـ `Call Stack` والـ `Microtask Queue` والـ `Event Queue` بيشتغلوا جوه دماغ Dart من غير ما يتخانقوا.
-- إزاي تتوقّع ترتيب سطور الطباعة بالظبط لما يتلخبط كود عادي (`Sync`) مع `scheduleMicrotask` و `Future.microtask` و `Future(...)`.
-- ليه لو حطيت Microtask جوه Event، بيقفز قدّام كل الـ Events اللي كانت مستنية قبله!
-- إزاي كتر الـ Microtasks ممكن يجمّد شاشة تطبيق Flutter من غير ما تاخد بالك.
+## 1. هتطلع بإيه من القعدة دي؟ (Learning Objectives)
+بعد ما نخلص كوباية الشاي دي، هتفهم تماماً:
+- إزاي الـ `Call Stack` والـ `Microtask Queue` والـ `Event Queue` متفقين مع بعض جوه Dart ومين بيسبق مين.
+- إزاي تمسك أي سؤال فيه `Sync` و `scheduleMicrotask` و `Future.microtask` و `Future(...)` وتقول ترتيب الطباعة بالنص من غير ما تتلخبط.
+- إيه اللي بيحصل لو حطيت Microtask جوه Event، وليه بينط قدّام الـ Events اللي واقفة في الطابور قبله!
+- ليه لو كترت من الـ Microtasks ممكن تخلي شاشة Flutter تقف ومترسمش ولا فريم.
 
-## 2. محتاج تكون عارف إيه قبل ما تبدأ؟ (Prerequisites)
-- أساسيات Dart العادية خالص (تكتب `main()`، تعرف الدوال، و `print()`).
-- مش محتاج أي خبرة في الـ Async قبل الدرس ده — إحنا بنبدأ من الصفر خالص.
+## 2. محتاج تبقى عارف إيه قبل ما تقعد معانا؟ (Prerequisites)
+- أساسيات Dart العادية بس (تعرف تكتب `main()` وتعمل دالة وتطبع بـ `print()`).
+- غير كده ولا أي حاجة، إحنا بنبدأ معاك من على البلاطة!
 
-## 3. المصطلحات اللي هتقابلك في الطريق (Technical Terminology)
-قبل ما نغوص في الشرح، خد فكرة سريعة عن الكلمات الإنجليزية اللي هنكررها عشان تبقى عارف معناها أول بأول:
+## 3. شوية كلمات إنجليزي هتعدي علينا (Technical Terminology)
+بص يا صاحبي، قبل ما ندخل في الجد، خلينا نتفق على معاني الكلمات دي عشان كل ما تشوفها في الشغل أو الإنترفيو تبقى عارف بتتكلم عن إيه:
 
-| المصطلح | معناه بالبلدي |
+| الكلمة | يعني إيه بالبلدي؟ |
 | :--- | :--- |
-| **Call Stack** | الكومة اللي بيتنفذ فيها الكود العادي دالة ورا دالة (اللي يدخل الآخر يخرج الأول LIFO). |
-| **Synchronous Execution** | كود بيمشي ورا بعضه فوراً سطر بسطر؛ محدش يقدر يقطعه في النص لحد ما يخلص. |
-| **Event Loop** | المايسترو اللي واقف جوه الـ Isolate؛ مهمته يبص على الطوابير ويختار مين يشتغل دلوقتي. |
-| **Microtask Queue** | طابور "الطوارئ" أو الأولوية العالية للحاجات الصغيرة السريعة زي `scheduleMicrotask` و `Future.microtask` وتكملة `.then()`. |
-| **Event Queue** | الطابور العادي لكل الأحداث اللي جاية أو متأجلة زي `Future(...)` و `Timer` وبيانات النت وضغطات الزرار في Flutter. |
-| **FIFO (First-In, First-Out)** | قانون الطابور الطبيعي: اللي وقف الأول في الطابور يمشي الأول. |
-| **Starvation** | "تجويع" أو تعطيل؛ لما طابور الطوارئ يفضل يتملي كل شوية وميسيبش دور للطابور العادي يشتغل خالص! |
+| **Call Stack** | الكومة اللي بيتنفذ فيها الكود العادي؛ آخر دالة بتخش هي أول دالة بتخلص وتطلع (LIFO). |
+| **Synchronous Execution** | كلام بيمشي ورا بعضه فوراً سطر بسطر؛ مفيش أي حاجة تقدر تقطعه في النص. |
+| **Event Loop** | المايسترو أو الريس اللي قاعد جوه الـ Isolate؛ بيلف على الطوابير ويقول مين اللي عليه الدور يشتغل دلوقتي. |
+| **Microtask Queue** | طابور "المستعجل جداً / VIP"؛ بيتحط فيه الحاجات الصغننة السريعة زي `scheduleMicrotask` و `Future.microtask` وتكملة `.then()`. |
+| **Event Queue** | الطابور العادي؛ بيتحط فيه `Future(...)` و `Timer` وحاجات النت وضغطات الزرار في Flutter. |
+| **FIFO (First-In, First-Out)** | قانون الطابور العادي: اللي جه الأول يمشي الأول. |
+| **Starvation** | لما طابور الـ VIP يفضل يتملي كل شوية وميسيبش نفس للطابور العادي يشتغل خالص! |
 
-## 4. تشبيه من حياتنا اليومية (Real-Life Analogy)
-تخيل **كاشير في سوبرماركت زحمة**:
-1. طول ما الكاشير بيضرب طلبات الزبون اللي قدامه دلوقتي على المكنة (ده الـ **Call Stack / Synchronous Code**)، **مستحيل** يسيب الزبون في نص الفاتورة ويروح يعمل حاجة تانية! لازم يخلص الفاتورة كلها الأول.
-2. جنبه على المكتب فيه **درج صغير مكتوب عليه "طلبات VIP عاجلة جداً"** (ده الـ **Microtask Queue**)، وقدامه **الطابور العادي بتاع الزباين** (ده الـ **Event Queue**).
-3. أول ما الكاشير يخلص الزبون اللي في إيده، **لازم يفضي درج الـ VIP كله لآخر ورقة** قبل ما ينادي أي حد من الطابور العادي.
-4. وبعدين ياخد **زبون واحد بس** من الطابور العادي! والغريبة بقى: لو الزبون ده وهو ماشي حدف ورقة جديدة في درج الـ VIP، الكاشير لازم يرجع يخلص درج الـ VIP تاني **قبل** ما ينادي الزبون اللي كان واقف في الطابور العادي من الصبح!
+## 4. تشبيه من الشارع وحياتنا (Real-Life Analogy)
+تخيل نفسك واقف قدام **كاشير في سوبرماركت زحمة آخر الشهر**:
+1. طول ما الكاشير شغال بيضرب حاجات الزبون اللي قدامه دلوقتي على المكنة (ده الـ **Call Stack / Sync Code**)، **مستحيل** يسيبه في نص الفاتورة ويروح يعمل حاجة تانية! لازم يخلص الفاتورة للآخر.
+2. جنبه على الكاشير فيه **صينية صغيرة مكتوب عليها "طلبات مستعجلة VIP"** (ده الـ **Microtask Queue**)، وقدامه **الطابور الطويل بتاع الناس العادية** (ده الـ **Event Queue**).
+3. أول ما الزبون اللي قدامه يحاسب ويمشي، الكاشير **لازم يخلص كل الورق اللي في صينية الـ VIP لحد ما تفضى خالص** قبل ما ينده على أول واحد في الطابور العادي.
+4. وبعدين ياخد **زبون واحد بس** من الطابور العادي! والحتة الصايعة هنا إيه؟ لو الزبون ده وهو بيتحاسب رمى ورقتين في صينية الـ VIP، الكاشير يخلصهم الأول *تاني* **قبل** ما ينده الزبون اللي وراه في الطابور العادي!
 
-## 5. شرح من الصفر للمبتدئين (Beginner Explanation)
-في العادي، برنامج Dart لما يشتغل بيكون ماشي جوه أوضة واحدة فيها عامل واحد بس (بنسميه **Isolate** — وهنتكلم عليه بالتفصيل في الوحدة 04). العامل ده **مبيقدرش يعمل حاجتين في نفس اللحظة**.
+## 5. شرح من الصفر خالص على الهادي (Beginner Explanation)
+بص يا سيدي، برنامج Dart أول ما بيقوم بيشتغل جوه أوضة مقفولة فيها صنايعي واحد بس (اسمه **Isolate** — هنجيله بالتفصيل في الوحدة 04). الصنايعي ده عنده إيدين اتنين بس، يعني **بيعمل حاجة واحدة في الثانية الواحدة**.
 
-طب إزاي التطبيق بتاعك بيستقبل ضغطة زرار، ويعد تايمر، ويجيب داتا من النت، وكلهم من غير ما يضربوا في بعض؟
-السر في إن العامل ده بيمشي على **3 خطوات بالترتيب عمره ما بيكسرهم**:
+طب إزاي التطبيق بتاعك بيستقبل ضغطة صباعك، ويعد تايمر، ويجيب داتا من السيرفر، من غير ما الدنيا تخش في بعضها؟
+الصنايعي ده ماشي بقانون صعيدي عمره ما بيكسره، **3 خطوات بالترتيب**:
 
-1. **الخطوة الأولى — الكود العادي (Call Stack / Sync):** أي سطر عادي في `main()` بيشتغل في ساعتها من فوق لتحت.
-2. **الخطوة الثانية — طابور الأولوية العالية (Microtask Queue):** أول ما الدالة العادية تخلص، الـ Event Loop يروح ينضّف طابور الـ Microtask كله لحد ما يبقى فاضي على البلاطة.
-3. **الخطوة الثالثة — الطابور العادي (Event Queue):** لما يتأكد إن طابور الـ Microtask فاضي تماماً، يسحب **حاجة واحدة بس** من طابور الـ Event، يشغّلها، وأول ما تخلص يرجع يبص على طابور الـ Microtask تاني قبل ما يسحب الـ Event اللي بعده!
+1. **الخطوة الأولى — الكود العادي (Sync / Call Stack):** أي سطر عادي في `main()` بيشتغل في نفس اللحظة من فوق لتحت.
+2. **الخطوة الثانية — طابور المستعجل (Microtask Queue):** أول ما `main()` تخلص، يروح يمسح طابور الـ Microtask كله حتة حتة لحد ما يفضى خالص.
+3. **الخطوة الثالثة — الطابور العادي (Event Queue):** لما يطمن إن طابور الـ Microtask فاضي على الآخر، يسحب **حاجة واحدة بس** من طابور الـ Event، يخلصها، وأول ما يخلصها يرجع يطل على طابور الـ Microtask تاني قبل ما يسحب الـ Event اللي بعده!
 
-## 6. الكود بيمشي إزاي سطر بسطر؟ (Step-by-Step Execution)
-عشان متتوهش، تعال نمشي على أصغر مثال ([`ex01_sync_microtask_event.dart`](../../examples/01_event_loop/ex01_sync_microtask_event.dart)) حتة حتة:
-- سطر `print('1. sync: start');` — ده كود عادي، يتطبع فوراً.
-- سطر `Future(() => print('4. event: Future A'));` — خد بالك! دي **مبتطبعش دلوقتي**؛ ده بس بيرمي الوظيفة دي في آخر الـ **Event Queue** ويقولها "استني دورك".
-- سطر `scheduleMicrotask(() => print('3. microtask: scheduleMicrotask'));` — ده بيرمي الوظيفة دي في الـ **Microtask Queue** (طابور الـ VIP).
-- سطر `Future(() => print('5. event: Future B'));` — بيحجز دور في آخر الـ **Event Queue** بعد `Future A`.
-- سطر `print('2. sync: end');` — يتطبع فوراً. كده `main()` خلصت!
+## 6. تعالى نمشي ورا الكود سطر بسطر (Step-by-Step Execution)
+عشان متتوهش، تعالى نبص على أصغر مثال عندنا ([`ex01_sync_microtask_event.dart`](../../examples/01_event_loop/ex01_sync_microtask_event.dart)) ونمشي معاه واحدة واحدة:
+- سطر `print('1. sync: start');` ← ده عادي، بيتطبع في وشك فوراً.
+- سطر `Future(() => print('4. event: Future A'));` ← **استنى!** السطر ده مبيطبعش دلوقتي خالص؛ هو بس بيرمي الورقة في آخر **الطابور العادي (`Event Queue`)** ويكمل.
+- سطر `scheduleMicrotask(() => print('3. microtask: scheduleMicrotask'));` ← ده بيرمي الورقة في **طابور المستعجل (`Microtask Queue`)**.
+- سطر `Future(() => print('5. event: Future B'));` ← بيوقف الورقة دي في آخر الطابور العادي بعد `Future A`.
+- سطر `print('2. sync: end');` ← بيتطبع فوراً! وكده `main()` خلصت.
 
-دلوقتي `main()` خلصت والـ Call Stack فضي. الـ Event Loop يصحى:
-1. يبص على الـ Microtask Queue ← يلاقي `3. microtask` ← يشغلها فوراً!
-2. يبص تاني على الـ Microtask Queue ← فاضي!
-3. يروح للـ Event Queue ← ياخد أول واحد (`4. event: Future A`) ويشغله.
-4. يرجع يبص على الـ Microtask Queue ← فاضي!
-5. يروح للـ Event Queue ← ياخد تاني واحد (`5. event: Future B`) ويشغله.
+دلوقتي `main()` خلصت. الريس (`Event Loop`) يصحى ويبص:
+1. في حاجة في طابور المستعجل (`Microtask`)؟ أه، `3. microtask` ← يطبعها فوراً!
+2. لسه فيه حاجة في المستعجل؟ لأ، فضي.
+3. يروح للطابور العادي (`Event`) ← ياخد أول ورقة (`4. event: Future A`) ويطبعها.
+4. يرجع يبص على المستعجل تاني ← فاضي.
+5. ياخد الورقة التانية من الطابور العادي (`5. event: Future B`) ويطبعها.
 
-## 7. إيه اللي بيحصل جوه Dart تحت الكبوت؟ (Internal Technical Behavior)
-مهم جداً في أي إنترفيو تقيل تفرّق بين حاجتين:
-- **اللي لغة Dart بتضمنهولك أكيد (Language Guarantee):**
-  - Dart بتضمنلك إن في الـ Isolate الواحد، كودين مش هيتقطعوا في نص بعض (مفيش Thread تاني هييجي يبوظ متغير إنت بتعدله دلوقتي).
-  - بتضمنلك إن `scheduleMicrotask` و `Future.microtask` بيروحوا طابور الـ Microtask، وإن أي حاجة في طابور الـ Microtask هتخلص **قبل** ما طابور الـ Event ياخد دوره اللي جاي.
-- **تفاصيل التشغيل الداخلية (Runtime / VM Detail):**
-  - إزاي الـ Dart VM أو المتصفح بيتواصل مع نظام التشغيل (`epoll` على Linux، أو IOCP على Windows، أو طابور المتصفح على Web) عشان يعرف إن فيه ضغطة شاشة أو رد من الشبكة — دي تفاصيل داخلية بتختلف من نظام لنظام، فما تعتمدش أبداً على توقيتات بالمللي ثانية بين نظامين.
+## 7. إيه اللي بيحصل تحت الكبوت؟ (Internal Technical Behavior)
+في الإنترفيو الشاطر بيفرّق بين حاجتين:
+- **الحاجة اللي لغة Dart حالفة عليها ومضمونة 100%:**
+  - جوه الـ Isolate الواحد، مستحيل دالتين يشتغلوا فوق بعض ويخربوا متغير واحد.
+  - `scheduleMicrotask` و `Future.microtask` بيروحوا طابور الـ Microtask، ولازم يفضى تماماً قبل ما الـ Event اللي جاي يشتغل.
+- **الحاجة اللي بتتغير حسب الجهاز والـ Runtime:**
+  - إزاي الـ VM بتاع Dart أو المتصفح بيسمع من الويندوز أو الأندرويد أو iOS إن فيه نت رجع أو زرار اتداس (`epoll` / `kqueue` / IOCP / متصفح الويب) — دي شغلانة الـ Runtime تحت، فماتقعدش تحسبها بالمللي ثانية بين الأجهزة.
 
 **طب إيه الفرق بين `scheduleMicrotask(fn)` و `Future.microtask(fn)`؟**
-- `scheduleMicrotask(fn)`: أسرع وأخف، بتحط دالة `void` في الـ Microtask Queue وخلاص من غير ما ترجعلك `Future`.
-- `Future.microtask(fn)`: بتعملك وترجعلك `Future<T>`، وتشغّل `fn` في الـ Microtask Queue، ولو رجعت قيمة أو رمت Error بيتنقلوا أوتوماتيك للـ `Future` ده عشان تعرف تعمله `await` أو `try/catch`.
+- `scheduleMicrotask(fn)`: خفيفة وبسيطة، بترمي الدالة في طابور الـ Microtask وخلاص ومبترجعلكش `Future`.
+- `Future.microtask(fn)`: أشيك وأأمن، بترجعلك `Future<T>` وتنقل النتيجة أو الـ Error جواه عشان تعرف تعمله `await` وتمسك أخطاءه بـ `try/catch`.
 
-## 8. كلام أعمق شوية للمستوى المتوسط والمتقدم (Intermediate & Advanced)
-### الخدعة الكبيرة: الجدولة المتداخلة (Nested Scheduling)
-أشهر فخ في الإنترفيوهات هو ده:
-افترض إن فيه **Event A** و **Event B** واقفين في طابور الـ Event Queue بالترتيب ده.
+## 8. نزوّد العيار حبة (Intermediate & Advanced)
+### الكمين المشهور بتاع الإنترفيوهات: الجدولة المتداخلة (Nested Scheduling)
+ركز في الحتة دي عشان بتوقع ناس كتير أوي:
+تخيل إن **Event A** و **Event B** واقفين في الطابور العادي (`Event Queue`) ورا بعض.
 لما ييجي الدور على **Event A**:
-1. Event A بيشتغل سطر بسطر.
-2. وهو شغال، كودك كتب جواه `Future.microtask(...)` (حجز في طابور الـ VIP) وكتب كمان `Future(...)` اللي هنسميه **Event C** (حجز في آخر طابور الـ Event، يعني ورا Event B!).
-3. أول ما Event A يخلص... **الـ Event Loop مش هيروح لـ Event B!**
-4. لأ، هيروح يشوف طابور الـ Microtask الأول! فيلاقي الـ Microtask اللي لسه محجوز جوه Event A ويشغله **قبل Event B**، رغم إن Event B كان محجوز قبله من بدري!
-5. بعد ما طابور الـ Microtask يفضى تاني، ساعتها يروح يشغل Event B، وبعده Event C.
+1. Event A بيشتغل عادي.
+2. وهو جوه، كودك كتب `Future.microtask(...)` (يعني حجز ورقة جديدة في طابور الـ VIP) وكمان كتب `Future(...)` اللي هنسميه **Event C** (حجز في آخر الطابور العادي، يعني ورا Event B!).
+3. أول ما Event A يخلص... **المايسترو مش هيروح لـ Event B!**
+4. لأ، لازم يطل على طابور الـ VIP الأول! هيلاقي الورقة اللي لسه راميها Event A فينفذها **قبل Event B**، مع إن Event B واقف في الطابور من بدري!
+5. لما طابور الـ VIP يفضى تاني، ساعتها يروح ينده لـ Event B، وبعده Event C.
 
-## 9. رسومات بتوضح الصورة (Mermaid Diagrams & Timelines)
+## 9. رسمة تلم الدنيا في ثانيتين (Mermaid Diagrams & Timelines)
 
 ```mermaid
 flowchart TD
-    Sync["1. تنفيذ الكود العادي على Call Stack"] --> EmptyStack{"هل Call Stack فضي؟"}
-    EmptyStack -- أه --> CheckMicro{"هل Microtask Queue فاضي؟"}
-    CheckMicro -- لأ --> RunMicro["اسحب وشغّل 1 Microtask"]
+    Sync["1. خلّص الكود العادي على Call Stack"] --> EmptyStack{"الـ Call Stack فضي؟"}
+    EmptyStack -- أه --> CheckMicro{"طابور Microtask فاضي؟"}
+    CheckMicro -- لأ --> RunMicro["اسحب 1 Microtask وشغّله"]
     RunMicro --> CheckMicro
-    CheckMicro -- أه --> CheckEvent{"هل Event Queue فاضي؟"}
-    CheckEvent -- لأ --> RunEvent["اسحب وشغّل 1 Event"]
+    CheckMicro -- أه --> CheckEvent{"طابور Event فاضي؟"}
+    CheckEvent -- لأ --> RunEvent["اسحب 1 Event وشغّله"]
     RunEvent --> CheckMicro
-    CheckEvent -- أه --> Idle["استنى أحداث جديدة أو اقفل البرنامج"]
+    CheckEvent -- أه --> Idle["استنى أحداث جديدة أو اقفل"]
 ```
 
 ```mermaid
@@ -101,27 +101,27 @@ sequenceDiagram
     participant Micro as Microtask Queue
     participant Event as Event Queue
 
-    Note over Stack: main() بتشغّل السطور العادية (1، 2)
+    Note over Stack: main() بتطبع السطور العادية (1، 2)
     Stack->>Event: حجز Event A
     Stack->>Micro: حجز Microtask 1
     Stack->>Event: حجز Event B
     Note over Stack: main() خلصت
-    Micro->>Stack: تشغيل Microtask 1 (3)
-    Event->>Stack: تشغيل Event A (4، 5)
+    Micro->>Stack: شغّل Microtask 1 (3)
+    Event->>Stack: شغّل Event A (4، 5)
     Stack->>Micro: حجز Microtask جوه A
     Stack->>Event: حجز Event C
-    Note over Micro: ده هيشتغل قبل Event B!
-    Micro->>Stack: تشغيل Microtask جوه A (6)
-    Event->>Stack: تشغيل Event B (7)
-    Event->>Stack: تشغيل Event C (8)
+    Note over Micro: ده هينط قدام Event B!
+    Micro->>Stack: شغّل Microtask جوه A (6)
+    Event->>Stack: شغّل Event B (7)
+    Event->>Stack: شغّل Event C (8)
 ```
 
-## 10. أمثلة صغيرة تجربها بإيدك (Small Runnable Examples)
-- **المثال الأول (الأساس):** [`examples/01_event_loop/ex01_sync_microtask_event.dart`](../../examples/01_event_loop/ex01_sync_microtask_event.dart) — بيوريك الفرق بين Sync و `scheduleMicrotask` و `Future(...)`.
-- **المثال التاني (التداخل):** [`examples/01_event_loop/ex02_nested_microtasks_and_events.dart`](../../examples/01_event_loop/ex02_nested_microtasks_and_events.dart) — بيوريك إزاي `Future.microtask` جوه Event A بيسبق Event B.
+## 10. أمثلة صغننة تجربها بإيدك (Small Runnable Examples)
+- **المثال الأول (الأساس):** [`examples/01_event_loop/ex01_sync_microtask_event.dart`](../../examples/01_event_loop/ex01_sync_microtask_event.dart) — بيوريك بعينك ترتيب Sync ثم `scheduleMicrotask` ثم `Future(...)`.
+- **المثال التاني (الكمين):** [`examples/01_event_loop/ex02_nested_microtasks_and_events.dart`](../../examples/01_event_loop/ex02_nested_microtasks_and_events.dart) — بيوريك إزاي `Future.microtask` جوه Event A سبق Event B.
 
-## 11. مثال عملي كامل على بعضه (Complete Practical Example)
-تعال نشوف الكود الكامل من [`lib/event_loop_tracer.dart`](../../lib/event_loop_tracer.dart) اللي بنختبر بيه الترتيب ده أوتوماتيك:
+## 11. المثال الكبير على بعضه (Complete Practical Example)
+ده الكود اللي في [`lib/event_loop_tracer.dart`](../../lib/event_loop_tracer.dart) واللي بنختبره بالـ Test عشان نتأكد إن الترتيب عمره ما بيتغير:
 
 ```dart
 import 'dart:async';
@@ -152,8 +152,8 @@ Future<List<String>> traceNestedEventLoopOrder() async {
 }
 ```
 
-## 12. الكود هيطبع إيه وليه؟ (Expected Output)
-لما تشغّل [`ex02_nested_microtasks_and_events.dart`](../../examples/01_event_loop/ex02_nested_microtasks_and_events.dart) هيطبع بالظبط كده:
+## 12. لما تشغّله هيطبع إيه وليه؟ (Expected Output)
+شغّل [`ex02_nested_microtasks_and_events.dart`](../../examples/01_event_loop/ex02_nested_microtasks_and_events.dart) وهتشوف ده بالظبط:
 
 ```text
 1. sync: start
@@ -167,54 +167,54 @@ Future<List<String>> traceNestedEventLoopOrder() async {
 ```
 
 **ليه طلع بالترتيب ده؟**
-- `1` و `2` اتطبعوا أول حاجة لأنهم سطور عادية في `main()`.
-- `3` فضّت طابور الـ Microtask قبل ما أي `Future(...)` يبدأ.
-- `Event A` اشتغل وطبع `4` و `5`، وحجز جواه microtask و `Event C`.
-- أول ما `Event A` خلص، طابور الـ Microtask اتفضّى (`6`) قبل ما `Event B` (`7`) ياخد دوره، وبعدهم جه `Event C` (`8`).
+- `1` و `2` دول سطور عادية في `main()` فطبعوا أول ناس.
+- `3` كانت في طابور الـ VIP ففضت نفسها قبل ما أي `Future(...)` يشتغل.
+- دخلنا على `Event A` طبع `4` و `5`، بس حدف ورقة في الـ VIP وورقة `Event C` في الطابور العادي.
+- قبل ما يبص على `Event B`، رجع نضف الـ VIP (`6`) الأول، وبعدين راح لـ `Event B` (`7`)، وفي الآخر جه `Event C` (`8`).
 
-## 13. بنشوف الكلام ده فين في شغل Flutter؟ (Real-World Flutter Use Cases)
-- **جوه `initState()`:** ساعات بتكون محتاج تنفذ حاجة صغيرة بعد ما الدالة الحالية تخلص فوراً (مثلاً تدي إشارة لـ controller)، فبتشوف ناس بتستخدم `Future.microtask(...)` — أما لو عايز تقيس مقاسات Widget بعد ما يترسم على الشاشة، فده مكانه `WidgetsBinding.instance.addPostFrameCallback` على الـ Event/Frame pipeline.
-- **فهم `.then()`:** لما `Future` يخلص، الكود اللي جوه `.then()` بيتحط في الـ **Microtask Queue**، يعني بيتنفذ بسرعة جداً قبل ما المستخدم يدوس ضغطة جديدة أو الفريم الجاي يترسم.
+## 13. بنشوف الكلام ده فين في شغل Flutter بجد؟ (Real-World Flutter Use Cases)
+- **جوه `initState()`:** أحياناً بتبقى عايز تنفذ سطر صغنن بعد ما الـ `initState` يخلص فوراً (مثلاً تنده دالة تحديث حالة)، فناس بتستخدم `Future.microtask(...)` — إنما لو عايز تقيس مقاسات Widget بعد ما اترسم على الشاشة، يبقى مكانك `WidgetsBinding.instance.addPostFrameCallback` على الطابور العادي بتاع الفريمات.
+- **مواعيد `.then()`:** لما `Future` يخلص، الكود اللي جوه `.then()` بيتجدول كـ microtask؛ يعني بيخلص طيران قبل ما الشاشة ترسم الفريم الجاي أو تستقبل ضغطة جديدة.
 
-## 14. امتى تستخدمه وامتى تبعد عنه؟ (When to Use & When Not to Use)
-- **استخدم `scheduleMicrotask` أو `Future.microtask`:** بس لما يكون عندك حاجة خفيفة جداً ومستعجلة فعلاً لازم تحصل قبل الـ Event اللي جاي.
-- **ابعد عنهم تماماً:** في الحسابات التقيلة أو لما دالة microtask تفضل تحجز نفسها تاني في loop (`void loop() => scheduleMicrotask(loop);`) — لأنك كده هتحبس التطبيق كله ومفيش زرار هيستجيب ولا فريم هيترسم!
+## 14. امتى تشتغل بيه وامتى تهرب منه؟ (When to Use & When Not to Use)
+- **اشتغل بـ `scheduleMicrotask` أو `Future.microtask`:** في حاجة سريعة جداً وقصيرة ولازم تحصل قبل أي Event جديد.
+- **اهرب منه تماماً:** لو هتحط فيه لوب تقيل أو دالة بتنادي نفسها في الـ microtask (`void loop() => scheduleMicrotask(loop);`) — ساعتها هتشلّ الشاشة تماماً وتعمل Starvation ومفيش فريم هيترسم!
 
-## 15. غلطات مشهورة الناس بتقع فيها (Common Mistakes & Misconceptions)
-1. **تفتكر إن `Future(() => ...)` بيتنفذ لحظتها:** لأ، ده بيتأجل في آخر الـ Event Queue.
-2. **تفتكر إن `Event B` هيشتغل بعد `Event A` علطول:** لأ، لو `Event A` حجز microtask جواه، الـ microtask ده هيسبق `Event B`.
-3. **تفتكر إن طابور الـ Microtask شغال على Thread تاني:** لأ، كل الطوابير شغالة بالدور على نفس الـ Isolate الواحد.
+## 15. كماين وغلطات مشهورة الناس بتقع فيها (Common Mistakes & Misconceptions)
+1. **تفتكر إن `Future(() => ...)` بيشتغل دلوقتي:** لأ، ده لسه راكن في آخر الـ Event Queue.
+2. **تفتكر إن `Event B` هيدخل ورا `Event A` طوالي:** لأ، لو `Event A` رمى microtask، المايكروتاسك هيعدّي قبله.
+3. **تفتكر إن الـ Microtask ده Thread تاني:** لأ، كله شغال واحد ورا التاني في نفس الأوضة (`Isolate`).
 
-## 16. حكاية السرعة والأداء (Performance Considerations)
-- لأن طابور الـ Microtask بيوقف طابور الـ Event، كل ما تحط فيه شغل تقيل، إنت بتأخر رسم فريمات شاشة Flutter وبتعمل تقطيع.
-- خلي أي microtask خفيفة جداً (`O(1)` وبسيطة).
+## 16. طب والأداء والسرعة؟ (Performance Considerations)
+- لأن الـ Microtask Queue بيأخّر الـ Event Queue (اللي فيه رسم الفريمات وضغطات الشاشة)، أي تأخير في الـ Microtask هيخلي الشاشة تقطّع.
+- خليك دايماً في الخفيف السريع.
 
-## 17. بيفرق إزاي بين الموبايل والويب؟ (Platform-Specific Limitations)
-- سواء شغال موبايل/ديسكتوب (Native VM) أو متصفح (Web)، Dart بتحافظ على نفس قاعدة الأولوية: الـ Microtasks تخلص قبل الـ Event الجاي. على الويب الطوابير دي بتركب فوق طابور الـ microtasks وطابور المهام بتوع المتصفح نفسه.
+## 17. بيفرق من الموبايل للويب؟ (Platform-Specific Limitations)
+- سواء موبايل/كمبيوتر أو ويب، Dart ضامنلك نفس الترتيب: الـ Microtasks تخلص قبل أي Event جديد. على الويب الطوابير دي بتركب على طابور الـ microtasks وطابور المهام في المتصفح.
 
-## 18. نصايح من الآخر عشان كودك يطلع نضيف (Best Practices)
-- في أغلب شغلك اكتب `async` و `await` نضاف ومتحشرش `scheduleMicrotask` من غير سبب قوي.
-- لو احتجت microtask، استخدم `Future.microtask` عشان بترجعلك `Future` تعرف تمسك أخطاؤه بدل ما يضيع الـ Error.
+## 18. نصايح ع السريع عشان كودك يطلع نضيف (Best Practices)
+- اكتب `async` و `await` في شغلك اليومي وبلاش تكتب `scheduleMicrotask` عمال على بطال.
+- لو احتجت microtask استخدم `Future.microtask` عشان بترجعلك `Future` تعرف تمسك منه أي Error.
 
-## 19. أسئلة إنترفيو وإزاي ترد عليها (Interview Questions)
+## 19. أسئلة إنترفيو وإزاي ترد زي البرنس (Interview Questions)
 
 ### س1: إيه الفرق بين الـ Microtask Queue والـ Event Queue في Dart؟
-- **الرد الصح اللي تقوله:** "في الـ Event Loop بتاع Dart، الكود العادي (Synchronous) بيخلص الأول، وبعدين الـ Event Loop يفضّي الـ **Microtask Queue** كله (`scheduleMicrotask` و `Future.microtask` وتكملة الـ `Future`) قبل ما ياخد **حاجة واحدة بس** من الـ **Event Queue** (`Future(...)` و `Timer` والـ UI events). وبعد ما الـ Event ده يخلص، يرجع يفضّي الـ Microtask Queue تاني قبل ما ياخد Event جديد."
-- **غلط مشهور وليه غلط:** *"الـ Microtask بيشتغل على Thread تاني في الخلفية قبل الـ Events."* ← غلط، الاتنين شغالين على **نفس** الـ Isolate Thread بالدور، والفرق بس في أولوية الطابور.
+- **الرد اللي يكسبك:** "في الـ Event Loop، الكود العادي بيخلص الأول خالص. بعدها Dart بتفضي الـ **Microtask Queue** كله (`scheduleMicrotask` و `Future.microtask` وتكملة الـ `Future`) قبل ما تاخد **عنصر واحد بس** من الـ **Event Queue** (`Future(...)` و `Timer` ورسائل الـ UI والنت). وكل ما عنصر من الـ Event Queue يخلص، بترجع تفضي الـ Microtask Queue تاني قبل ما تاخد اللي بعده."
+- **رد غلط ناس كتير بتقوله:** *"الـ Microtasks بتشتغل على Thread في الخلفية قبل الـ Events."* ← غلط، الاتنين على **نفس الـ Thread الواحد** والفرق بس في أولوية الطابور.
 
-### س2: لو Event A عمل `Future.microtask` وكان فيه Event B مستني قبله، مين يتطبع الأول بعد Event A؟
-- **الرد الصح اللي تقوله:** "الـ Microtask اللي جوه Event A هيسبق Event B، لأن الـ Event Loop بعد كل Event بيخلص لازم يفضّي طابور الـ Microtask تاني قبل ما يسحب Event جديد."
-- **غلط مشهور وليه غلط:** *"Event B يشتغل الأول عشان اتحجز قبلهم."* ← غلط، قانون الأول فالأول جوه نفس الطابور بس، وطابور الـ Microtask دايماً بيكسب.
+### س2: لو Event A عمل `Future.microtask` وكان فيه Event B واقف قبله، مين يشتغل الأول بعد Event A؟
+- **الرد اللي يكسبك:** "الـ Microtask اللي اتعمل جوه Event A هيسبق Event B، لأن الـ Event Loop لازم يفضي طابور الـ Microtask تاني بعد كل Event قبل ما ياخد Event جديد."
+- **رد غلط ناس كتير بتقوله:** *"Event B عشان اتحجز بدري."* ← غلط، طابور الـ VIP دايماً يسبق الطابور العادي.
 
-## 20. تمرين تحله بإيدك + الحل لوحده (Practical Exercises & Solutions)
-- **التمرين (اكتب توقعك الأول وشغّله):** [`exercises/01_event_loop/predict_order_exercise.dart`](../../exercises/01_event_loop/predict_order_exercise.dart)
-- **الحل (بص عليه بعد ما تحاول):** [`solutions/01_event_loop/predict_order_solution.dart`](../../solutions/01_event_loop/predict_order_solution.dart)
+## 20. تمرين تحله بإيدك + الحل في حتة تانية (Practical Exercises & Solutions)
+- **التمرين:** [`exercises/01_event_loop/predict_order_exercise.dart`](../../exercises/01_event_loop/predict_order_exercise.dart)
+- **الحل (متفتحوش غير لما تحاول):** [`solutions/01_event_loop/predict_order_solution.dart`](../../solutions/01_event_loop/predict_order_solution.dart)
 - **الاختبارات:** [`test/module_01_event_loop_test.dart`](../../test/module_01_event_loop_test.dart)
 
-## 21. الزتونة — الخلاصة في كلمتين (Key Takeaways)
-- الكود العادي (Sync) بيخلص كله الأول.
-- الـ Microtask Queue بيتنضف على الآخر قبل أول Event وبين كل Event والتاني.
-- كتر الـ Microtasks يحبس رسم شاشة Flutter ويعمل Starvation.
+## 21. الزتونة في كلمتين (Key Takeaways)
+- العادي (Sync) يخلص كله الأول.
+- طابور الـ Microtask يتصفى بالكامل قبل أول Event وبين كل Event والتاني.
+- كتر الـ Microtasks يقفّل نفس التطبيق ويعمل Starvation.
 
 ## 22. المصادر الرسمية (Official References)
 - [Dart Concurrency](https://dart.dev/language/concurrency)
