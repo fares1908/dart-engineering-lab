@@ -4,43 +4,42 @@
 
 [![Dart CI](https://github.com/fares1908/dart-engineering-lab/actions/workflows/dart.yml/badge.svg)](https://github.com/fares1908/dart-engineering-lab/actions/workflows/dart.yml)
 
-مستودع تعليمي مفتوح باللغة **الإنجليزية** و**العامية المصرية** مبني على التوثيق العميق أولاً (Documentation-First)، وبيغطي مفاهيم البرمجة غير المتزامنة في Dart من الصفر لحد المستوى المتقدم في الـ Async والـ Concurrency والـ Isolates، باستخدام Pure Dart وبدون أي تعقيدات إضافية.
+أهلاً بيك في **Dart Engineering Lab** — ده مرجع تعليمي مفتوح باللغتين **الإنجليزي** و**المصري البلدي السهل**، معمول عشان تفهم البرمجة غير المتزامنة (Async) والـ Concurrency والـ Isolates في Dart من الصفر لحد ما تدخل بيها أي إنترفيو وإنت واثق في نفسك، باستخدام Pure Dart ومن غير أي حشو أو تعقيد.
 
 ---
 
-## مقدمة والهدف من المستودع
+## ليه عملنا الريبو ده؟
 
-كتير من المصادر بتعرض أمثلة كود صغيرة من غير ما تشرح **ليه** الكود اتنفذ بالترتيب ده، أو إيه الفرق بين ضمانات اللغة وتفاصيل التنفيذ في وقت التشغيل (Runtime)، أو إزاي الكلام ده بيأثر فعلياً على سلاسة شاشة Flutter.
+أغلب الشروحات على النت بتديك حتة كود وتقولك "اعمل كوبي بيست وهيشتغل"، بس محدش بيشرحلك **ليه الكود مشي بالترتيب ده**، ولا إيه اللي بيحصل جوه الذاكرة، ولا ليه شاشة Flutter ساعات بتهنج وتقطّع رغم إنك كاتب `async` و `await`!
 
-المشروع ده هدفه يبني فهم هندسي حقيقي عن طريق:
-
-- شروحات تدريجية بنفس العمق التقني باللغتين **الإنجليزية** و**العامية المصرية** (`README.md` و `README.ar.md`).
-- أمثلة Pure Dart صغيرة وقابلة للتشغيل الفوري في مجلد `examples/`.
-- تمارين عملية في `exercises/` مع حلول منفصلة في `solutions/`.
-- اختبارات آلية حتمية (Deterministic Tests) في `test/`.
-- رسومات Mermaid توضيحية وأسئلة إنترفيو عملية بإجابات نموذجية.
-
----
-
-## المستودع ده لمين؟
-
-- **مطورو Flutter و Dart** اللي بيستعدوا لإنترفيوهات Mid-Level Flutter Developer و Mobile Software Engineer.
-- **المطورون الناطقون بالعربية والمصريون** اللي عايزين يفهموا المفاهيم الصعبة بالعامية المصرية البسيطة مع الحفاظ على المصطلحات الإنجليزية الصح.
-- **مسؤولو التوظيف والـ Technical Interviewers** لتقييم الفهم العملي للأساسيات وجودة الكود والاختبارات.
+هنا الموضوع متظبط عشان يوصلك الصورة كاملة:
+- **شرح بالمصري البلدي والإنجليزي بنفس القوة:** كل درس ليه ملف إنجليزي (`README.md`) وملف مصري (`README.ar.md`) بنفس العمق والتفاصيل بالظبط، مش ترجمة مختصرة.
+- **مثال صغير قبل المثال الكبير:** بنبدأ بأبسط تشبيه من حياتنا اليومية، وبعدها أصغر كود ممكن، لحد ما نوصل للشكل العملي الكامل.
+- **أمثلة بتشتغل قدام عينك:** كل الكود في `examples/` بيتنفذ بالـ Terminal وله نتايج متأكدة.
+- **تمارين تحلها بإيدك:** في `exercises/`، وليها حلول منفصلة في `solutions/` عشان متغشش نفسك.
+- **اختبارات حقيقية:** في `test/` عشان تتأكد إن كل فكرة شغالة صح.
 
 ---
 
-## عن المؤلف
+## الريبو ده لمين؟
+
+- **مطورين Flutter و Dart** اللي بيجهزوا لإنترفيوهات Mid-Level Flutter Developer أو Mobile Software Engineer.
+- **أي مبرمج مصري أو عربي** بيتوه في الكلام الأكاديمي الإنجليزي وعايز حد يفهمه الموضوع بالبلدي من غير ما يضيع المصطلحات الإنجليزية الصح.
+- **الـ Recruiters والـ Interviewers** اللي عايزين يشوفوا فهم عملي حقيقي للأساسيات، كود نضيف، واختبارات مظبوطة.
+
+---
+
+## مين اللي عمل المشروع؟
 
 - **الاسم:** فارس سامي محمد (Fares Samy Mohamed)
-- **الدور الوظيفي:** Flutter Developer | Mobile Software Engineer
-- **حساب GitHub:** [github.com/fares1908](https://github.com/fares1908)
-- **حساب LinkedIn:** [linkedin.com/in/fares1907](https://www.linkedin.com/in/fares1907)
-- **البورتفوليو:** [fares-portfolio.rootflow.tech](https://fares-portfolio.rootflow.tech/)
+- **التخصص:** Flutter Developer | Mobile Software Engineer
+- **GitHub:** [github.com/fares1908](https://github.com/fares1908)
+- **LinkedIn:** [linkedin.com/in/fares1907](https://www.linkedin.com/in/fares1907)
+- **Portfolio:** [fares-portfolio.rootflow.tech](https://fares-portfolio.rootflow.tech/)
 
 ---
 
-## خريطة التعلم (Learning Roadmap)
+## خريطة المذاكرة (Learning Roadmap)
 
 ```mermaid
 flowchart LR
@@ -48,16 +47,16 @@ flowchart LR
     M2 --> M3["03. Completer — Manual Future Control"]
     M3 --> M4["04. Isolates — Parallelism & Ports"]
     M4 --> M5["05. Persistent Worker — Handshake & Shutdown"]
-    M5 -. "موضوعات قادمة" .-> F1["Request Correlation, Worker Pools & Streams"]
+    M5 -. "دروس جاية بعدين" .-> F1["Request Correlation, Worker Pools & Streams"]
 ```
 
-راجع ملف [ROADMAP.md](ROADMAP.md) عشان تشوف النطاق الحالي والموضوعات المخطط دراستها في المراحل الجاية.
+بص على [ROADMAP.md](ROADMAP.md) عشان تعرف إيه اللي اتشرح دلوقتي وإيه المواضيع اللي لسه هنتعلمها قدام.
 
 ---
 
-## فهرس الوحدات التعليمية
+## فهرس الدروس
 
-| الوحدة | الموضوع | الشرح بالإنجليزية | الشرح بالمصري | الأمثلة | التمرين والحل |
+| الوحدة | الموضوع | الشرح بالإنجليزي | الشرح بالمصري | الأمثلة | التمرين والحل |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **01** | **Event Loop** | [Module 01 (EN)](docs/01-event-loop/README.md) | [الوحدة 01 (مصري)](docs/01-event-loop/README.ar.md) | [`examples/01_event_loop/`](examples/01_event_loop/) | [التمرين](exercises/01_event_loop/predict_order_exercise.dart) · [الحل](solutions/01_event_loop/predict_order_solution.dart) |
 | **02** | **Futures & Async/Await** | [Module 02 (EN)](docs/02-async-await/README.md) | [الوحدة 02 (مصري)](docs/02-async-await/README.ar.md) | [`examples/02_async_await/`](examples/02_async_await/) | [التمرين](exercises/02_async_await/concurrent_dashboard_exercise.dart) · [الحل](solutions/02_async_await/concurrent_dashboard_solution.dart) |
@@ -67,29 +66,29 @@ flowchart LR
 
 ---
 
-## هيكل المشروع
+## تقسيمة الفولدرات
 
 ```text
 dart-engineering-lab/
-├── README.md                    # الدليل الرئيسي بالإنجليزية
-├── README.ar.md                 # الدليل الرئيسي بالعامية المصرية
-├── ROADMAP.md                   # خطة التعلم والموضوعات المستقبلية
-├── PROGRESS.md                  # متابعة التقدم والمراجعة الشخصية
-├── CONTRIBUTING.md              # قالب الفصول ومعايير الكود
+├── README.md                    # الدليل الرئيسي بالإنجليزي
+├── README.ar.md                 # الدليل الرئيسي بالمصري
+├── ROADMAP.md                   # خطة الدروس والمواضيع الجاية
+├── PROGRESS.md                  # متابعة مذاكرتك خطوة بخطوة
+├── CONTRIBUTING.md              # إزاي نضيف دروس جديدة بنفس الشكل
 ├── docs/
-│   ├── _templates/              # قوالب جاهزة لإضافة فصول جديدة
+│   ├── _templates/              # قوالب جاهزة للدروس الجديدة
 │   ├── 01-event-loop/
 │   ├── 02-async-await/
 │   ├── 03-completer/
 │   ├── 04-isolates/
 │   └── 05-persistent-worker/
-├── examples/                    # أمثلة عملية صغيرة لكل وحدة
-├── exercises/                   # تمارين تطبيقية للمذاكرة
-├── solutions/                   # الحلول الكاملة المختبرة لكل تمرين
-├── lib/                         # دوال مساعدة مشتركة و SquareWorker
-├── test/                        # اختبارات آلية حتمية
+├── examples/                    # أمثلة بتشتغل على طول
+├── exercises/                   # تمارين تحلها بإيدك
+├── solutions/                   # الحلول الصح لكل تمرين
+├── lib/                         # كود مشترك و SquareWorker
+├── test/                        # اختبارات أوتوماتيك
 ├── assets/
-├── .github/workflows/dart.yml   # فحص تلقائي عبر GitHub Actions
+├── .github/workflows/dart.yml   # فحص أوتوماتيك على GitHub
 ├── analysis_options.yaml
 ├── pubspec.yaml
 └── .gitignore
@@ -97,12 +96,12 @@ dart-engineering-lab/
 
 ---
 
-## تشغيل الأمثلة والاختبارات
+## إزاي تشغّل الأمثلة والاختبارات عندك؟
 
-### المتطلبات
+### اللي محتاجه على جهازك
 - Dart SDK (`^3.11.5`)
 
-### تثبيت الاعتماديات وفحص الجودة
+### تنزيل المكتبات وفحص الكود
 
 ```bash
 dart pub get
@@ -111,7 +110,7 @@ dart analyze --fatal-infos
 dart test
 ```
 
-### تشغيل الأمثلة واحد بواحد
+### تشغيل كل مثال لوحده
 
 ```bash
 # الوحدة 01 — Event Loop
@@ -139,13 +138,13 @@ dart run examples/05_persistent_worker/ex02_square_worker_lifecycle.dart
 
 ---
 
-## متابعة التقدم (Learning Progress)
+## وصلت لفين في المذاكرة؟
 
-ملف [PROGRESS.md](PROGRESS.md) بيفصل بوضوح بين حالة دراسة النظري، وتوثيق الفصول، وتشغيل الأمثلة والاختبارات، وحل التمارين، والمراجعة الشخصية من صاحب المستودع.
+بص على [PROGRESS.md](PROGRESS.md) — مقسّمين فيه التقدم بصدق تام: النظري لوحده، والتطبيق العملي لوحده، ومراجعتك الشخصية لوحدها (مفيش حاجة بتاخد علامة "أتقنتها" لمجرد إن الشرح مكتوب!).
 
 ---
 
-## المراجع الرسمية المعتمدة
+## المصادر الرسمية
 
 - [Dart Concurrency](https://dart.dev/language/concurrency)
 - [Dart Isolates](https://dart.dev/language/isolates)

@@ -1,89 +1,93 @@
-**اللغة:** [English](README.md) | **المصرية (Egyptian Arabic)** | [← السابق: الوحدة 01](../01-event-loop/README.ar.md) | [الصفحة الرئيسية](../../README.ar.md) | [التالي: الوحدة 03 ←](../03-completer/README.ar.md)
+**اللغة:** [English](README.md) | **المصرية (Egyptian Arabic)** | [← اللي قبله: الوحدة 01](../01-event-loop/README.ar.md) | [الصفحة الرئيسية](../../README.ar.md) | [اللي بعده: الوحدة 03 ←](../03-completer/README.ar.md)
 
-# الوحدة 02 — الـ Futures و `async` / `await`
+# الوحدة 02 — الـ Futures و `async` / `await` وميزانية الفريم
 
-## 1. أهداف التعلم (Learning Objectives)
-بعد ما تخلص الوحدة دي هتكون قادر على:
-- تشرح حالات الـ `Future<T>` التلاتة (**Pending**، **Completed with value**، **Completed with error**).
-- تتتبع بالظبط إيه اللي بيتنفذ **قبل** أول `await` وإيه اللي بيتنفذ **بعده**.
-- تفرق بين العمليات اللي معمولها `await` والعمليات الـ `unawaited` المقصودة.
-- تختار صح بين الـ `await` المتتالي و `Future.wait` المتزامن.
-- تشرح ليه `async`/`await` ممتاز مع الـ **I/O-bound** لكنه **مبيمنعش الـ Jank** لو الشغل **CPU-bound** على الـ Main Isolate.
-- تحسب ميزانية الفريم (**Frame Budget**) على شاشات **60 Hz** و **90 Hz** و **120 Hz**.
+## 1. هتطلع بإيه من الدرس ده؟ (Learning Objectives)
+بعد ما تخلص الدرس ده، هتفهم بإيدك وبوضوح:
+- إيه هما الـ 3 حالات بتوع أي `Future<T>` (**لسه مستني Pending**، **نجح ورجّع قيمة**، **فشل ورمى Error**).
+- إيه اللي بيشتغل في الدالة الـ `async` **قبل** أول `await` وإيه اللي بيشتغل **بعدها**.
+- الفرق بين عملية تستناها بـ `await` وعملية تسيبها شغالة من غير انتظار (`unawaited`).
+- امتى تشغّل الحاجات ورا بعض (`Sequential`) وامتى تشغّلهم سوا بـ `Future.wait`.
+- ليه `async` و `await` ممتازين مع الشبكة والملفات (**I/O-bound**)، بس **مبيمنعوش تقطيع شاشة Flutter (Jank)** لو حطيت شغل حسابات تقيل (**CPU-bound**).
+- إزاي تحسب وقت الفريم المسموح (**Frame Budget**) على شاشات **60 Hz** و **90 Hz** و **120 Hz**.
 
-## 2. المتطلبات السابقة (Prerequisites)
-- [الوحدة 01 — حلقة الأحداث (Event Loop)](../01-event-loop/README.ar.md)
+## 2. محتاج تكون عارف إيه قبل ما تبدأ؟ (Prerequisites)
+- [الوحدة 01 — المايسترو اللي بينظم الكود: الـ Event Loop](../01-event-loop/README.ar.md)
 
-## 3. المصطلحات التقنية (Technical Terminology)
-| المصطلح | الشرح البسيط |
+## 3. المصطلحات اللي هتقابلك في الطريق (Technical Terminology)
+| المصطلح | معناه بالبلدي |
 | :--- | :--- |
-| **`Future<T>`** | كائن بيمثل وعد بنتيجة هتوصل بعد شوية من نوع `T` أو Error. |
-| **Suspension (`await`)** | توقيف مؤقت للدالة الـ `async` عشان تسيب الـ Event Loop يكمل شغل تاني من غير ما توقف الـ Thread، وترجع تكمل لما الـ `Future` يخلص. |
-| **Unawaited Future** | عملية `async` بدأتها من غير ما تكتب قدامها `await` (بنعلّم عليها بـ `unawaited(...)` من `dart:async` لو قاصدين كده). |
-| **I/O-Bound Operation** | شغل معظمه انتظار لرد من بره (إنترنت، قاعدة بيانات، ملفات، تايمر) والبروسيسور ساعتها فاضي. |
-| **CPU-Bound Operation** | شغل تقيل على البروسيسور نفسه (حسابات، تشفير، فك JSON ضخم، معالجة صور). |
-| **Blocking vs. Non-Blocking** | الـ Blocking بيحبس الـ Thread ومبيسيبش غيره يشتغل؛ إنما Non-Blocking بيسيب الدور للـ Event Loop وقت الانتظار. |
-| **Frame Budget** | أقصى وقت مسموح لـ Flutter يرسم فيه فريم واحد (`1000 / refreshRateHz` مللي ثانية) قبل ما الشاشة تقطّع. |
-| **UI Jank** | التقطيع أو التهنيج اللي اليوزر بيحسه لما فريمات الأنيميشن تقع بسبب تأخير في الـ Main Isolate. |
+| **`Future<T>`** | وصل استلام بيقولك فيه نتيجة من نوع `T` (أو مشكلة) هتوصل بعد شوية. |
+| **Suspension (`await`)** | الدالة تقف شوية على جنب وتسيب باقي البرنامج وشاشة Flutter شغالين لحد ما النتيجة توصل. |
+| **Unawaited Future** | دالة `async` ناديتها ومستنيتش نتيجتها بـ `await` (وبنلفّها بـ `unawaited(...)` من `dart:async` عشان نوضح إننا قاصدين). |
+| **I/O-Bound Operation** | شغل معظمه انتظار لرد من بره (إنترنت، سيرفر، داتا بيز، ملفات، تايمر) — البروسيسور ساعتها مريح وفاضي. |
+| **CPU-Bound Operation** | شغل تقيل على البروسيسور نفسه (حسابات، تشفير، فك JSON ضخم، معالجة صور) — البروسيسور ساعتها شغال بأقصى طاقته. |
+| **Blocking vs. Non-Blocking** | **Blocking** يعني حاجز العامل ومنعه يخدم غيره؛ **Non-Blocking** يعني مريح ومش حابس الدور. |
+| **Frame Budget** | المهلة القصيرة اللي قدام Flutter عشان يرسم صورة واحدة على الشاشة (`1000 / refreshRateHz` مللي ثانية) من غير ما تلاحظ تقطيع. |
+| **UI Jank** | التقطيع أو التهنيج اللي عينك بتشوفه في الأنيميشن والسكرول لما ترسم الفريم يتأخر عن ميعاده. |
 
-## 4. تشبيه من الحياة الواقعية (Real-Life Analogy)
-تخيل إنك بتطلب أكل في مطعم:
-- **Blocking:** تقف متجمد قدام الكاشير ومش بتمشي ولا تسيب غيرك يطلب لحد ما الساندوتش يجهز!
-- **Non-Blocking (`Future` + `await`):** الكاشير يديك **جهاز نداء (Buzzer)** — ده الـ **Pending `Future`** — فتروح تقعد وتسيب الطابور يمشي لحد ما الجهاز يرن.
-- **Sequential مقابل `Future.wait`:** لو طلبت البرجر واستنيته يخلص، وبعدين رحت تطلب البطاطس، هتاخد مجموع الوقتين. لو طلبت الاتنين مع بعض في نفس الورقة (`Future.wait`)، المطبخ يجهز الاتنين في نفس الوقت!
-- **ليه `async` مش Thread جديد:** لو الطلب بتاعك معناه إنك *إنت بنفسك* هتقف تخرّط 500 بصلة (**CPU-bound**)، وجود جهاز نداء مش هيجيبلك طباخ تاني — إيدك لسه مشغولة!
+## 4. تشبيه من حياتنا اليومية (Real-Life Analogy)
+تخيل نفسك في **مطعم برجر زحمة**:
+- **الـ Blocking:** تقف مسمّر قدام الكاشير ومش بتتحرك ولا تسيب اللي وراك يطلب لحد ما البرجر يتشوي ويطلعلك! المحل كله هيقف.
+- **الـ Non-Blocking (`Future` + `await`):** الكاشير يديك **جهاز النداء الصغير (Buzzer)** — ده بالظبط الـ **Pending `Future`** — فتقعد على الترابيزة وتسيب الطابور يمشي لحد ما الجهاز يرنّ ويقولك طلبك جهز.
+- **ورا بعض (Sequential) ولا مع بعض (`Future.wait`)؟** لو طلبت البرجر واستنيت لما يخلص، وبعدين قمت طلبت البطاطس واستنيتها، هتضيع وقت الاتنين. إنما لو طلبتهم سوا على نفس التذكرة (**`Future.wait`**)، المطبخ هيعمل الاتنين في نفس الوقت!
+- **ليه `async` مش بتفتح فرع جديد؟** لو الطلب بتاعك محتاج إنك **إنت بنفسك** تقف تقشّر 500 بطاطساية (**CPU-bound**)، حتى لو معاك 100 جهاز نداء، إيدك لسه محبوسة ومش فاضية!
 
-## 5. الشرح للمبتدئين (Beginner Explanation)
-أي **`Future<T>`** ليه واحدة من 3 حالات:
-1. **Uncompleted (Pending):** لسه شغال والنتيجة موصلتش.
-2. **Completed with Value:** خلص بنجاح ومعاه قيمة من نوع `T`.
-3. **Completed with Error:** فشل ومعاه Error و StackTrace.
+## 5. شرح من الصفر للمبتدئين (Beginner Explanation)
+أي **`Future<T>`** في الدنيا بيكون في حالة من 3 حالات:
+1. **Pending (لسه مستني):** النتيجة موصلتش لسه.
+2. **Completed with Value (خلص بنجاح):** النتيجة وصلت ومعاها القيمة من نوع `T`.
+3. **Completed with Error (خلص بمشكلة):** حصل Error ومعاه تفاصيل الغلطة.
 
+**أكبر غلطة ناس كتير فاهماها غلط عن `async`:**
 لما تكتب `async` على دالة:
-- الدالة دي **دايماً** بترجع `Future`.
-- هي **مش** بتروح Thread تاني ولا بتتأجل من أول سطر!
-- كل السطور اللي **قبل أول `await`** بتشتغل **فوراً بشكل Synchronous** لحظة ما تنادي الدالة.
-- أول ما توصل لـ `await` على `Future` لسه مخلصش، الدالة بتقف مؤقتاً (**suspend**)، وترجع `Future` فاضي للي ناداها عشان الـ Event Loop يكمل شغله عادي.
+- هي **مش** بتروح تشتغل في الخلفية على Thread تاني!
+- هي **مش** بتستنى وتأجل نفسها من أول سطر!
+- اللي بيحصل فعلاً إن **كل السطور اللي قبل أول `await` بتشتغل فوراً في نفس اللحظة بشكل Synchronous**!
+- أول ما الدالة تخبط في `await` على `Future` لسه مخلصش، ساعتها بس الدالة **بتقف شوية (`suspend`)** وتقول للـ caller: *"خُد البون الفاضي (`Future`) ده استناني بيه"*، وتسيب الـ Event Loop فاضي يرسم الشاشة ويشغل باقي الكود.
 
-## 6. تتبع التنفيذ خطوة بخطوة (Step-by-Step Execution)
-امشِ مع `fetchProfile()` في `ex01_future_lifecycle_and_await.dart`:
-1. `main()` بتطبع `'1. main: calling fetchProfile()'`.
-2. `fetchProfile()` بتبدأ **Synchronous** وتطبع فوراً `'2. fetchProfile: started synchronously before first await'`.
-3. أول ما توصل لـ `await Future.delayed(...)`، بتقف مؤقتاً وترجع `Future<String>` لسه Pending للـ `main()`.
-4. `main()` تستلمه في `pendingFuture` وتطبع `'3. main: received pending Future immediately'`.
-5. `main()` توصل لـ `await pendingFuture` فتقف هي كمان مستنية الـ 20ms يخلصوا.
-6. التايمر يخلص ← `fetchProfile()` تكمل وتطبع `'4. fetchProfile: resumed after await'` وترجع `'Profile(Fares)'` فتقفل `pendingFuture`.
-7. `main()` ترجع تكمل وتطبع `'5. main: awaited result -> Profile(Fares)'`.
+## 6. الكود بيمشي إزاي سطر بسطر؟ (Step-by-Step Execution)
+شوف مثال [`ex01_future_lifecycle_and_await.dart`](../../examples/02_async_await/ex01_future_lifecycle_and_await.dart) وامشِ معاه بالترتيب:
+1. `main()` تطبع: `'1. main: calling fetchProfile()'`.
+2. تنادي `fetchProfile()` — الجزء اللي قبل `await` يشتغل **فوراً** فيطبع: `'2. fetchProfile: started synchronously before first await'`.
+3. `fetchProfile()` تخبط في `await Future.delayed(20ms)`، فتقف هنا وترجع فوراً بون فاضي (`pendingFuture`) للـ `main()`.
+4. `main()` تستلمه وتطبع: `'3. main: received pending Future immediately'`.
+5. `main()` تخبط في `await pendingFuture` وتستنى الـ 20ms يخلصوا.
+6. لما الـ 20ms يخلصوا: `fetchProfile()` تكمل وتطبع `'4. fetchProfile: resumed after await'` وترجع `'Profile(Fares)'` فتقفل البون بالنجاح.
+7. `main()` تكمل وتطبع: `'5. main: awaited result -> Profile(Fares)'`.
 
-## 7. السلوك الداخلي في وقت التشغيل (Internal Technical Behavior)
-- **ضمانات اللغة مقابل تفاصيل الـ Runtime:**
-  - **ضمان اللغة:** Dart بتضمن إن الدالة الـ `async` بتتنفذ synchronous لحد أول `await`، وإن `await` بتوقف الدالة من غير ما تحبس الـ Isolate.
-  - **تفاصيل الـ Runtime:** الكومبايلر بيحوّل الدالة الـ `async` لـ State Machine بتعتمد على listeners جوه `_Future` وجدولة microtasks جوه الـ `Zone`. خلي بالك كمان إن `Future.wait` القيمة الافتراضية فيها لـ **`eagerError` هي `false`** — يعني لو واحدة فشلت، `Future.wait` بتستنى الباقيين يخلصوا قبل ما ترمي أول Error، إلا لو إنت بعتّ `eagerError: true`.
-- **العمليات الـ `unawaited`:**
-  - لو ناديت دالة `async` من غير `await`، الجزء اللي قبل أول `await` لسه هيشتغل فوراً، والباقي هيكمل بعدين لوحده. ولو رمى Error ومفيش حد ماسكه، هيهرب كـ Uncaught Error للـ `Zone`! استخدم `unawaited(...)` من `dart:async` بس لما تكون قاصد fire-and-forget ومتأكد إن الأخطاء ممسوكة جواها.
+وكمان في نفس المثال: لو `fetchProfile(shouldFail: true)` رمت `FormatException`، البون بيتقفل كـ Error والـ `try / catch` بيمسكه عادي جداً زي الكود العادي!
 
-## 8. الشرح المتوسط والمتقدم (Intermediate & Advanced Explanations)
-### التنفيذ المتتالي مقابل المتزامن (Sequential vs. Concurrent)
-- **المتتالي (`await a(); await b();`):** `b()` مش بتبدأ أصلاً غير لما `a()` تخلص. الوقت الكلي ≈ `وقت a + وقت b`. بنعمله بس لو `b()` محتاجة نتيجة `a()`.
-- **المتزامن (`Future.wait([a(), b()])`):** الاتنين بيتنادوا قبل الـ `await` فبيبدأوا انتظارهم مع بعض. الوقت الكلي ≈ `أبطأ واحدة فيهم`، والـ `Future.wait` بترجع النتايج بنفس ترتيب الليستة اللي دخلت بيها.
+## 7. إيه اللي بيحصل جوه Dart تحت الكبوت؟ (Internal Technical Behavior)
+- **ضمان اللغة قصاد تفاصيل الـ Runtime:**
+  - **ضمان اللغة:** لغة Dart بتضمنلك إن الكود اللي قبل أول `await` يشتغل فوراً على نفس الـ Isolate، وإن `await` توقف الدالة من غير ما تحبس الـ Isolate.
+  - **تفاصيل التشغيل + حتة مهمة في `Future.wait`:** الكومبايلر بيحوّل الدالة الـ `async` لـ State Machine بتشتغل مع الـ Microtask Queue. وخد بالك من معلومة مهمة من الكود الرسمي بتاع `Future.wait`: الخاصية **`eagerError` قيمتها الافتراضية `false`** — يعني لو واحدة من الـ Futures اللي جوه `Future.wait` ضربت Error بدري، `Future.wait` بتستنى باقي الـ Futures يخلصوا الأول قبل ما ترميلك أول Error، إلا لو إنت بنفسك بعتّلها `eagerError: true`.
+- **الحاجات اللي بنشغلها من غير `await` (`unawaited`):**
+  - لو ناديت دالة `async` من غير `await` (مثلاً بتبعت إحصائية analytics على السيرفر ومش فارق معاك الرد)، اللي قبل أول `await` هيشتغل فوراً، والباقي هيخلص بعدين لوحده. بس خلي بالك: لو ضرب Error جواها ومفيش `try/catch` جواها، هيفلت كـ Uncaught Error! عشان كده لو قاصد تسيبها من غير انتظار، لفها بـ `unawaited(...)` من `dart:async` وامسك أخطاءها جواها.
 
-### ليه `async` مبيمنعش الـ Jank في الشغل التقيل على الـ CPU؟
-لأن `async`/`await` مجرد تنظيم للشغل على **نفس الـ Main Isolate**. هو ممتاز في **I/O-bound** عشان وقت انتظار السيرفر أو الديسك، الـ Event Loop بيكون فاضي ويرسم الفريمات.
+## 8. كلام أعمق شوية للمستوى المتوسط والمتقدم (Intermediate & Advanced)
+### ورا بعض (Sequential) ولا مع بعض (`Future.wait`)؟
+- **ورا بعض (`await a(); await b();`):** `b()` مبتبدأش أصلاً غير لما `a()` تخلص خالص. الوقت الكلي = وقت الاتنين مع بعض. استخدمها بس لو `b()` محتاجة النتيجة اللي راجعة من `a()`.
+- **مع بعض (`Future.wait([a(), b()])`):** الاتنين بيبدأوا في نفس الوقت قبل ما تستناهم. الوقت الكلي = وقت أبطأ واحدة بس، والنتايج بترجع في `List` بنفس الترتيب اللي دخلت بيه.
 
-إنما لو حطيت حسابات **CPU-bound** جوه دالة `async`، اللوب هيفضل ماسك الـ Main Isolate ومش هيرجع للـ Event Loop غير لما يخلص! وساعتها هتعدي الـ **Frame Budget**:
-- **60 Hz:** `1000 / 60` ≈ **16.67 ms** لكل فريم
-- **90 Hz:** `1000 / 90` ≈ **11.11 ms** لكل فريم
-- **120 Hz:** `1000 / 120` ≈ **8.33 ms** لكل فريم
+### ليه `async` مبيمنعش تقطيع Flutter في الشغل التقيل؟
+لأن `async`/`await` بينظموا الدور على **نفس الـ Main Isolate** اللي بيرسم الشاشة!
+- لو بتستنى نت (**I/O-bound**): الـ Main Isolate بيبقى فاضي وقت الانتظار فبيرسم الشاشة عادي.
+- لو حطيت حسابات تقيلة (**CPU-bound**) جوه دالة `async` من غير ما تنقلها لـ Isolate تاني، اللوب بيمسك الـ Main Isolate ومش بيسيبه غير لما يخلص!
+ساعتها الشاشة تفوت الـ **Frame Budget**:
+- شاشة **60 Hz** ← قدامك `1000 / 60` ≈ **16.67 ms** للفريم الواحد.
+- شاشة **90 Hz** ← قدامك `1000 / 90` ≈ **11.11 ms** للفريم الواحد.
+- شاشة **120 Hz** ← قدامك `1000 / 120` ≈ **8.33 ms** للفريم الواحد.
 
-أي شغل synchronous ياخد أكتر من `8.33 ms` على موبايل 120 Hz هيوقّع فريمات ويعمل **Jank** واضح!
+يعني لو دالة `async` فيها حسابات خدت 40 ms على الـ Main Isolate، ده كفيل يضيع حوالي 5 فريمات ورا بعض على موبايل 120 Hz ويعمل **Jank** واضح جداً!
 
-## 9. الرسوم التوضيحية والخط الزمني (Mermaid Diagrams & Timelines)
+## 9. رسومات بتوضح الصورة (Mermaid Diagrams & Timelines)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: "تم استدعاء دالة async أو إنشاء Future"
-    Pending --> CompletedValue: "ترجع قيمة T"
-    Pending --> CompletedError: "ترمي Error"
+    [*] --> Pending: "نداء دالة async أو إنشاء Future"
+    Pending --> CompletedValue: "رجّعت قيمة T"
+    Pending --> CompletedError: "رمت Error"
     CompletedValue --> [*]
     CompletedError --> [*]
 ```
@@ -94,26 +98,26 @@ sequenceDiagram
     participant A as fetchEndpoint(UserProfile, 40ms)
     participant B as fetchEndpoint(Notifications, 40ms)
 
-    Note over Main,B: متتالي Sequential (~80ms)
+    Note over Main,B: ورا بعض Sequential (~80ms)
     Main->>A: ابدأ
     A-->>Main: UserProfile (40ms)
     Main->>B: ابدأ
     B-->>Main: Notifications (80ms)
 
-    Note over Main,B: متزامن Future.wait (~40ms)
+    Note over Main,B: مع بعض Future.wait (~40ms)
     Main->>A: ابدأ
     Main->>B: ابدأ
     A-->>Main: UserProfile (40ms)
     B-->>Main: Notifications (40ms)
 ```
 
-## 10. أمثلة صغيرة قابلة للتشغيل (Small Runnable Examples)
-- **المثال 01:** [`examples/02_async_await/ex01_future_lifecycle_and_await.dart`](../../examples/02_async_await/ex01_future_lifecycle_and_await.dart) — حالات الـ Future والتنفيذ قبل أول `await` و `unawaited`.
+## 10. أمثلة صغيرة تجربها بإيدك (Small Runnable Examples)
+- **المثال 01:** [`examples/02_async_await/ex01_future_lifecycle_and_await.dart`](../../examples/02_async_await/ex01_future_lifecycle_and_await.dart) — حالات الـ Future واللي بيحصل قبل `await` و `unawaited`.
 - **المثال 02:** [`examples/02_async_await/ex02_sequential_vs_concurrent.dart`](../../examples/02_async_await/ex02_sequential_vs_concurrent.dart) — مقارنة التوقيت بين Sequential و `Future.wait`.
-- **المثال 03:** [`examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart) — انتظار I/O مقابل حبس CPU وحسابات 60/90/120 Hz.
+- **المثال 03:** [`examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart) — مقارنة انتظار I/O مع حبس CPU وحسابات 60/90/120 Hz.
 
-## 11. مثال عملي كامل (Complete Practical Example)
-مقتطف من [`examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart):
+## 11. مثال عملي كامل على بعضه (Complete Practical Example)
+تعال شوف حتة من [`examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart) بتوريك الفرق عملياً بالتايمر:
 
 ```dart
 import 'dart:async';
@@ -131,13 +135,13 @@ Future<void> main() async {
   for (final hz in [60, 90, 120]) {
     print('  $hz Hz -> ${frameBudgetMs(hz).toStringAsFixed(2)} ms/frame');
   }
-  // التايمر يشتغل بسلاسة وقت nonBlockingIoWait()،
-  // لكن هيجيب 0 ticks وقت cpuWorkMarkedAsync(300000)!
+  // وقت nonBlockingIoWait، تايمر الفريمات بيشتغل عادي وبيعد ticks.
+  // إنما وقت cpuWorkMarkedAsync(300000)، التايمر بيجيب 0 ticks لإن الـ Main Isolate محبوس!
 }
 ```
 
-## 12. المخرجات المتوقعة (Expected Output)
-عند تشغيل [`ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart) (الأرقام الزمنية تقريبية حسب سرعة جهازك):
+## 12. الكود هيطبع إيه وليه؟ (Expected Output)
+لما تشغل [`ex03_blocking_vs_non_blocking_jank.dart`](../../examples/02_async_await/ex03_blocking_vs_non_blocking_jank.dart) (الأرقام الزمنية بتتغير حاجة بسيطة حسب سرعة جهازك):
 
 ```text
 Flutter Frame Budgets:
@@ -148,57 +152,60 @@ I/O-bound await allowed 4 frame ticks while waiting.
 CPU-bound async blocked Main Isolate for 48 ms (primes: 25997, ticks during loop: 0 -> jank!).
 ```
 
-## 13. استخدامات حقيقية في Flutter (Real-World Flutter Use Cases)
-- **تحميل شاشة الرئيسية (Home Screen):** تحميل بيانات المستخدم والإشعارات والبانرات مع بعض بـ `Future.wait` بدل استدعائهم واحد ورا التاني.
-- **تهيئة الـ Loading State:** لما تكتب `emit(LoadingState())` أو `isLoading = true` قبل أول `await` في دالة `async`، بتشتغل فوراً وتظهر اللودينج في ساعتها.
-- **تشخيص تقطيع السكرول (Jank):** لو فكيت JSON 10MB أو عملت فلترة تقيلة جوه دالة `async` على الـ Main Isolate، الشاشة هتتعدى ميزانية الـ `8.33 ms` على أجهزة 120 Hz وتقطع — وحلها تنقلها لـ Isolate (الوحدة 04).
+**ليه ده حصل؟**
+- في الحالة الأولى (`await Future.delayed`)، الدالة سابت الـ Event Loop فاضي، فالتايمر اشتغل 4 مرات وقت الانتظار.
+- في الحالة التانية (`cpuWorkMarkedAsync`)، رغم إن الدالة مكتوب عليها `async`، اللوب اشتغل كله على نفس الـ Main Isolate وخد ~48 ms ومسمحش ولا لـ tick واحدة تشتغل أثناءه!
 
-## 14. متى تستخدمه ومتى لا تستخدمه (When to Use & When Not to Use)
-- **استخدم `async` / `await`:** لطلبات الـ API والملفات وقواعد البيانات والمؤقتات.
-- **استخدم `Future.wait`:** لما يكون عندك كذا عملية I/O مستقلة عن بعض.
-- **متعتمدش على `async` لوحده:** في الشغل الـ CPU-bound التقيل — استخدم `Isolate` (الوحدة 04).
+## 13. بنشوف الكلام ده فين في شغل Flutter؟ (Real-World Flutter Use Cases)
+- **فتح شاشة الرئيسية:** عندك 3 APIs (بروفايل + إشعارات + عروض) — تشغلهم بـ `Future.wait` عشان الشاشة تفتح في نص الوقت.
+- **إظهار اللودينج فوراً:** لما تكتب `isLoading = true` أو `emit(LoadingState())` في أول سطر جوه دالة `async` قبل الـ `await`، بتنفذ فوراً في ساعتها.
+- **سبب تقطيع السكرول:** لما تفك JSON بحجم كبير جوه دالة `async` عادية؛ ده بيضرب الـ 8.33 ms بتاعة شاشات 120 Hz ولازم يتنقل لـ Isolate (الوحدة 04).
 
-## 15. أخطاء ومفاهيم شائعة (Common Mistakes & Misconceptions)
-1. **"كلمة `async` بتنقل الكود لـ Thread تاني."** ← غلط؛ كل حاجة على نفس الـ Isolate واللي قبل أول `await` بيشتغل فوراً.
-2. **نسيان `await` بالغلط:** بيخلي الكود يكمل قبل ما الدالة تخلص أو يضيّع مسك الأخطاء.
-3. **تشغيل `Future.wait` على آلاف الطلبات مرة واحدة:** ممكن يخنق الشبكة أو ياخد Rate Limit من السيرفر؛ قسّمهم على دفعات.
-4. **افتراض إن `Future.wait` بتفشل فوراً أو بتلغي الباقيين تلقائياً:** `eagerError` افتراضياً `false`، والدوال اللي بدأت مش بتتلغي لوحدها.
+## 14. امتى تستخدمه وامتى تبعد عنه؟ (When to Use & When Not to Use)
+- **استخدم `async` / `await`:** في كل طلبات الشبكة، قراءة الملفات، الداتا بيز، والمؤقتات.
+- **استخدم `Future.wait`:** لما كذا عملية I/O تكون مش معتمدة على بعض.
+- **اوعى تعتمد على `async` لوحده:** في الشغل التقيل على البروسيسور — ده مكانه `Isolate` (الوحدة 04).
 
-## 16. اعتبارات الأداء (Performance Considerations)
-- تكلفة إنشاء `Future` تافهة جداً مقارنة بوقت الشبكة، فدايماً اكتب كود نظيف بـ `async`/`await`.
-- حافظ دايماً على إن أي كود synchronous في الـ Main Isolate يخلص في أقل من `8.33 ms` عشان شاشات 120 Hz.
+## 15. غلطات مشهورة الناس بتقع فيها (Common Mistakes & Misconceptions)
+1. **تفتكر إن `async` بتفتح Thread جديد:** لأ، كله على نفس الـ Isolate، واللي قبل أول `await` بيشتغل فوراً.
+2. **تنسى تكتب `await`:** الكود هيكمل قبل ما الداتا تيجي، ولو حصل Error ممكن متمسكوش.
+3. **تبعت 1000 ريكويست مع بعض في `Future.wait`:** ده ممكن يوقع السيرفر عليك أو يعمل Rate Limit — قسّمهم مجموعات صغيرة.
+4. **تفتكر إن `Future.wait` بيفشل في نفس اللحظة أول ما واحدة تقع أو بيلغي الباقي:** لأ، `eagerError` افتراضياً `false`، واللي بدأ مش بيتلغي لوحده.
 
-## 17. القيود الخاصة بالمنصات (Platform-Specific Limitations)
-- على الموبايل والويب الاتنين، `async`/`await` بينظموا الدور على نفس حلقة الأحداث الواحدة من غير ما يعملوا Threads جديدة. وعلى الويب، أي `while` loop تقيلة بتجمد تاب المتصفح بنفس الطريقة.
+## 16. حكاية السرعة والأداء (Performance Considerations)
+- `async`/`await` خفيفة جداً وممتازة في الـ I/O.
+- عينك دايماً على رقم `8.33 ms` على موبايلات 120 Hz — أي شغل synchronous أطول من كده على الـ Main Isolate هيحسس اليوزر إن التطبيق تقيل.
 
-## 18. أفضل الممارسات (Best Practices)
-- امسك الأخطاء حوالين `await` بـ `try` / `on ExceptionType catch`.
-- لو قاصد تسيب Future يشتغل من غير انتظار، استخدم `unawaited(...)` وتأكد إن أخطاؤه متعالجة جواه.
-- جمّع طلبات الـ I/O المستقلة بـ `Future.wait`.
+## 17. بيفرق إزاي بين الموبايل والويب؟ (Platform-Specific Limitations)
+- سواء على Android/iOS/Desktop أو على الويب، `async`/`await` بتشتغل بنفس المنطق على Event Loop واحد من غير ما تفتح Threads جديدة. وعلى الويب، أي لوب تقيل جوه `async` بيجمد تاب المتصفح بنفس الطريقة.
 
-## 19. أسئلة إنترفيو بالإجابات النموذجية (Interview Questions)
+## 18. نصايح من الآخر عشان كودك يطلع نضيف (Best Practices)
+- امسك الأخطاء دايماً بـ `try / on SpecificException catch` حوالين الـ `await`.
+- لو قاصد متستناش دالة `async`، اكتب `unawaited(...)` بوضوح وعالج أخطاءها جواها.
+- استخدم `Future.wait` لما يكون عندك طلبات I/O مستقلة.
+
+## 19. أسئلة إنترفيو وإزاي ترد عليها (Interview Questions)
 
 ### س1: الدالة الـ `async` بتقف امتى بالظبط، وإيه الجزء اللي بيشتغل بشكل Synchronous؟
-- **الإجابة النموذجية:** أول ما تنادي دالة `async`، كل السطور اللي قبل أول `await` بتشتغل **فوراً بشكل synchronous**. أول ما توصل لأول `await` على `Future` لسه مخلصش، الدالة بتقف مؤقتاً (`suspend`) وترجع `Future` لسه Pending للـ caller عشان الـ Event Loop يكمل شغله.
-- **إجابة غلط شائعة وليه غلط:** *"إضافة `async` بتأجل الدالة كلها للـ Event Queue أو توديها Thread تاني."* ← غلط؛ اللي قبل أول `await` بيشتغل في نفس اللحظة على نفس الـ Isolate.
+- **الرد الصح اللي تقوله:** "أول ما تنادي دالة `async`، كل السطور اللي قبل أول `await` بتشتغل **فوراً بشكل synchronous** على نفس الـ Isolate. أول ما توصل لـ `await` على `Future` لسه مخلصش، الدالة بتقف مؤقتاً وترجع `Future` لسه Pending للي ناداها عشان الـ Event Loop يكمل شغله."
+- **غلط مشهور وليه غلط:** *"كلمة `async` بتأجل الدالة كلها للـ Event Queue أو توديها Thread تاني."* ← غلط، أول جزء قبل الـ `await` بيشتغل فوراً لحظة النداء.
 
-### س2: ليه لو حطيت `jsonDecode` لملف ضخم بياخد 50 ms جوه `Future(() => ...)` برضه شاشة Flutter هتقطّع؟
-- **الإجابة النموذجية:** لأن `Future(...)` بتجدول الكود على الـ Event Queue بتاع **نفس الـ Main Isolate**. أول ما يبدأ، الـ `jsonDecode` هيمسك الـ CPU 50 ms متواصلين فيعدّي الـ frame budget بتاع 60 Hz (`16.67 ms`) و 120 Hz (`8.33 ms`) ويعمل Jank.
-- **إجابة غلط شائعة وليه غلط:** *"`Future(...)` بيشغّل فك الـ JSON في الخلفية والفريمات بتترسم عادي."* ← غلط؛ الـ `Future` مش بيعمل Isolate ولا Thread جديد.
+### س2: ليه لو حطيت `jsonDecode` لملف تقيل بياخد 50 ms جوه `Future(() => ...)` برضه شاشة Flutter هتقطّع؟
+- **الرد الصح اللي تقوله:** "لأن `Future(...)` بتحطه في طابور الـ Event Queue بتاع **نفس الـ Main Isolate**. أول ما يبدأ، هيشغل البروسيسور 50 ms متواصلين، فهيفوّت ميزانية الفريم سواء على 60 Hz (`16.67 ms`) أو 120 Hz (`8.33 ms`) ويعمل Jank."
+- **غلط مشهور وليه غلط:** *"`Future(...)` بيشغل الحاجة في الخلفية من غير ما يلمس الشاشة."* ← غلط، الـ `Future` مش بيعمل Isolate جديد.
 
-## 20. تمارين عملية وحلول منفصلة (Practical Exercises & Solutions)
+## 20. تمرين تحله بإيدك + الحل لوحده (Practical Exercises & Solutions)
 - **التمرين:** [`exercises/02_async_await/concurrent_dashboard_exercise.dart`](../../exercises/02_async_await/concurrent_dashboard_exercise.dart)
 - **الحل:** [`solutions/02_async_await/concurrent_dashboard_solution.dart`](../../solutions/02_async_await/concurrent_dashboard_solution.dart)
-- **الاختبارات الآلية:** [`test/module_02_async_await_test.dart`](../../test/module_02_async_await_test.dart)
+- **الاختبارات:** [`test/module_02_async_await_test.dart`](../../test/module_02_async_await_test.dart)
 
-## 21. أهم النقاط المستخلصة (Key Takeaways)
-- الكود قبل أول `await` بيشتغل synchronous فوراً.
-- `await` بتسيب الدور من غير ما تحبس الـ Isolate؛ اللوب الثقيل هو اللي بيحبس الـ Isolate.
-- استخدم `Future.wait` للـ I/O المستقل (`eagerError` افتراضياً `false`).
-- حافظ على شغل الـ CPU في الـ Main Isolate تحت `16.67 ms` (60 Hz) و `8.33 ms` (120 Hz).
+## 21. الزتونة — الخلاصة في كلمتين (Key Takeaways)
+- اللي قبل أول `await` بيشتغل synchronous فوراً.
+- `await` بتسيب الدور؛ اللوب الثقيل بيحبس الدور.
+- `Future.wait` للعمليات المستقلة (`eagerError` افتراضياً `false`).
+- شغل الـ Main Isolate لازم يفضل تحت `16.67 ms` (60 Hz) و `8.33 ms` (120 Hz).
 
-## 22. المراجع الرسمية (Official References)
+## 22. المصادر الرسمية (Official References)
 - [Dart Concurrency](https://dart.dev/language/concurrency)
 - [Flutter Performance: Concurrency and Isolates](https://docs.flutter.dev/perf/isolates)
 - [Testing Dart Code](https://dart.dev/tools/testing)
-
